@@ -240,6 +240,17 @@ func copyEmbeddings(src map[string][]float64) map[string][]float64 {
 	return dst
 }
 
+// Validate validates the MCP entity
+func (m *MCP) Validate() error {
+	if m.name == "" {
+		return fmt.Errorf("MCP name cannot be empty")
+	}
+	if !m.stack.IsValid() {
+		return fmt.Errorf("invalid stack type: %s", m.stack)
+	}
+	return nil
+}
+
 // copyMetadata creates a deep copy of metadata map
 func copyMetadataMCP(src map[string]interface{}) map[string]interface{} {
 	if src == nil {

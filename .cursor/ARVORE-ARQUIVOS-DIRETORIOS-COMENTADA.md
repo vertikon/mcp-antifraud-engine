@@ -923,13 +923,51 @@ mcp-hulk/                                				    # Raiz do projeto MCP-HULK
 │   │       │
 │   │       └── 📄 data_versioning_test.go  				# ✅ Testes unitários
 │   │
-│   ├── 📁 services/                         				# BLOCO-3: Application Services
-│   │   │                                				    # Serviços de aplicação que orquestram casos de uso
+│   ├── 📁 services/                         				# BLOCO-15: Services Layer / Application Layer
+│   │   │                                				    # Camada de aplicação: Orquestração, Use Cases, Policies, Facades
+│   │   │                                				    # Separação rígida UI ↔ Aplicação ↔ Domínio ↔ Infra
 │   │   │
-│   │   ├── 📄 mcp_service.go                				# Serviço de aplicação MCP
-│   │   ├── 📄 knowledge_service.go          				# Serviço de aplicação Knowledge
-│   │   ├── 📄 versioning_service.go         				# Serviço de aplicação Versioning
-│   │   └── 📄 monitoring_service.go        				# Serviço de aplicação Monitoring
+│   │   ├── 📁 orchestrators/                				# Orquestração multi-módulo
+│   │   │   │                                				# Combina múltiplos módulos para operações complexas
+│   │   │   ├── 📄 orchestrator_contracts.go 				# ✅ Contratos e interfaces base (Orchestrator, OrchestrationResult, OrchestrationStep)
+│   │   │   ├── 📄 mcp_orchestrator.go       				# ✅ Orquestração de operações MCP (create, generate, validate, deploy)
+│   │   │   ├── 📄 ai_orchestrator.go        				# ✅ Orquestração de operações AI (chat, generate, retrieve)
+│   │   │   ├── 📄 state_orchestrator.go     				# ✅ Orquestração de operações de estado (save_with_event, snapshot, restore)
+│   │   │   └── 📄 project_orchestrator.go   				# ✅ Orquestração de operações de projeto (create_and_validate, generate_and_deploy)
+│   │   │
+│   │   ├── 📁 usecases/                     				# Casos de uso (Application Layer)
+│   │   │   │                                				# Casos de uso autocontidos, determinísticos e testáveis
+│   │   │   ├── 📄 usecase_contracts.go      				# ✅ Contratos e interfaces base (UseCase, UseCaseInput, UseCaseOutput)
+│   │   │   ├── 📄 create_mcp.go             				# ✅ Use case: Criar MCP
+│   │   │   ├── 📄 generate_agent.go         				# ✅ Use case: Gerar agente
+│   │   │   ├── 📄 consolidate_memory.go     				# ✅ Use case: Consolidar memória
+│   │   │   ├── 📄 validate_structure.go     				# ✅ Use case: Validar estrutura
+│   │   │   └── 📄 deploy_mcp.go            				# ✅ Use case: Deploy de MCP
+│   │   │
+│   │   ├── 📁 policies/                     				# Regras de aplicação (não são regras de domínio)
+│   │   │   │                                				# Throttling, Rate limit, Roteamento de AI, Regras operacionais
+│   │   │   ├── 📄 policy_contracts.go       				# ✅ Contratos e interfaces base (Policy, PolicyResult)
+│   │   │   ├── 📄 access_policy.go          				# ✅ Policy: Controle de acesso (recursos e ações)
+│   │   │   ├── 📄 throttling_policy.go      				# ✅ Policy: Rate limiting e throttling
+│   │   │   ├── 📄 validation_policy.go      				# ✅ Policy: Validação de dados de aplicação
+│   │   │   └── 📄 ai_routing_policy.go      				# ✅ Policy: Roteamento de AI (seleção de modelo/provider)
+│   │   │
+│   │   └── 📁 facades/                      				# Serviços de aplicação simplificados
+│   │       │                                				# Interfaces simplificadas para MCP, AI, Knowledge, State Management
+│   │       ├── 📄 facade_contracts.go       				# ✅ Contratos e interfaces base (Facade, FacadeResult)
+│   │       ├── 📄 ai_facade.go              				# ✅ Facade: Operações AI (chat, generate, embed)
+│   │       ├── 📄 mcp_facade.go             				# ✅ Facade: Operações MCP (create, generate, list, get)
+│   │       ├── 📄 knowledge_facade.go       				# ✅ Facade: Operações de conhecimento (search, retrieve)
+│   │       └── 📄 state_facade.go           				# ✅ Facade: Operações de estado (get, set, delete, lock, unlock)
+│   │
+│   │   # Arquivos legados (não fazem parte do blueprint BLOCO-15):
+│   │   ├── 📄 ai_app_service.go              				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
+│   │   ├── 📄 knowledge_app_service.go      				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
+│   │   ├── 📄 mcp_app_service.go            				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
+│   │   ├── 📄 monitoring_app_service.go     				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
+│   │   ├── 📄 state_app_service.go         				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
+│   │   ├── 📄 template_app_service.go       				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
+│   │   └── 📄 versioning_app_service.go     				# ⚠️ Arquivo legado (manter ou remover conforme necessário)
 │   │
 │   └── 📁 security/                         				# BLOCO-9: Security Layer (Defense in Depth)
 │       │                                				    # Sistema imunológico do MCP-HULK
@@ -1666,7 +1704,7 @@ mcp-hulk/                                				    # Raiz do projeto MCP-HULK
 |-------|----------------------|-----------|
 | **BLOCO-1** | `cmd/`, `internal/core/`, `internal/domain/`, `internal/application/`, `pkg/` | Core Platform |
 | **BLOCO-2** | `internal/mcp/` | MCP Protocol |
-| **BLOCO-3** | `internal/state/`, `internal/monitoring/`, `internal/services/` | State Management, Monitoring |
+| **BLOCO-3** | `internal/state/`, `internal/monitoring/` | State Management, Monitoring |
 | **BLOCO-5** | `internal/versioning/` | Versioning & Migration |
 | **BLOCO-6** | `internal/ai/` | AI Layer |
 | **BLOCO-7** | `internal/infrastructure/` | Infrastructure Layer |
@@ -1677,6 +1715,7 @@ mcp-hulk/                                				    # Raiz do projeto MCP-HULK
 | **BLOCO-12** | `config/` | Configuration |
 | **BLOCO-13** | `scripts/` | Scripts & Automation |
 | **BLOCO-14** | `docs/` | Documentation Layer |
+| **BLOCO-15** | `internal/services/` | Services Layer / Application Layer |
 
 ---
 

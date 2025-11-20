@@ -1,1 +1,5 @@
-# Função: Validar configuração (schema/rules)
+// Package config
+// Função: Validar configuração (schema/rules)
+package config
+
+// TODO: Implement functionality

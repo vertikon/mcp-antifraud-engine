@@ -20,6 +20,4 @@ var performanceCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	AnalyticsCmd.AddCommand(performanceCmd)
-}
+// Commands are registered in root.go init()

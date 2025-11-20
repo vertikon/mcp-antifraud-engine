@@ -24,9 +24,7 @@ var metricsCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	AnalyticsCmd.AddCommand(metricsCmd)
-}
+// Commands are registered in root.go init()
 
 // SetMonitoringService sets the monitoring service
 func SetMonitoringService(service *services.MonitoringAppService) {

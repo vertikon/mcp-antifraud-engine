@@ -1,1 +1,5 @@
-# Função: Inicializar repositório Hulk
+// Package repo
+// Função: Inicializar repositório Hulk
+package repo
+
+// TODO: Implement functionality

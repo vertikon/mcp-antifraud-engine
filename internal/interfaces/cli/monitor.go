@@ -21,9 +21,7 @@ var monitorCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	rootCmd.AddCommand(monitorCmd)
-}
+// Commands are registered in root.go init()
 
 // SetMonitoringService sets the monitoring service
 func SetMonitoringService(service *services.MonitoringAppService) {

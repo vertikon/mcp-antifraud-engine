@@ -1,1 +1,5 @@
-# Função: Sincronizar repositório (pull/push templates)
+// Package repo
+// Função: Sincronizar repositório (pull/push templates)
+package repo
+
+// TODO: Implement functionality

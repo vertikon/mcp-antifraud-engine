@@ -29,12 +29,7 @@ var aiChatCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	rootCmd.AddCommand(aiCmd)
-	aiCmd.AddCommand(aiChatCmd)
-	aiChatCmd.Flags().StringP("message", "m", "", "Message to send")
-	aiChatCmd.MarkFlagRequired("message")
-}
+// Commands are registered in root.go init()
 
 // SetAIService sets the AI service
 func SetAIService(service *services.AIAppService) {

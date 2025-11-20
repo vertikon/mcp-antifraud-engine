@@ -41,12 +41,7 @@ var generateCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	rootCmd.AddCommand(generateCmd)
-	generateCmd.Flags().StringP("template", "t", "", "Template ID to use")
-	generateCmd.Flags().StringP("output", "o", ".", "Output directory")
-	generateCmd.MarkFlagRequired("template")
-}
+// Commands are registered in root.go init()
 
 // SetMCPService sets the MCP service (for dependency injection)
 func SetMCPService(service *services.MCPAppService) {

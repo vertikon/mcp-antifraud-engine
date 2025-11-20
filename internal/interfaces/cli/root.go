@@ -5,6 +5,8 @@ import (
 	"os"
 
 	"github.com/spf13/cobra"
+	"github.com/vertikon/mcp-hulk/internal/interfaces/cli/analytics"
+	"github.com/vertikon/mcp-hulk/internal/interfaces/cli/ci"
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
 )
@@ -33,14 +35,48 @@ func Execute() {
 	}
 }
 
-// init initializes the CLI
+// init initializes the CLI and registers all commands
 func init() {
 	rootCmd.PersistentFlags().BoolP("verbose", "v", false, "verbose output")
 	rootCmd.PersistentFlags().String("config", "", "config file (default is $HOME/.hulk/config.yaml)")
-	
+
 	// Add subcommand groups
 	rootCmd.AddCommand(analytics.AnalyticsCmd)
 	rootCmd.AddCommand(ci.CICmd)
+
+	// Register individual commands
+	registerCommands()
+}
+
+// registerCommands registers all CLI commands
+func registerCommands() {
+	// AI commands
+	rootCmd.AddCommand(aiCmd)
+	aiCmd.AddCommand(aiChatCmd)
+	aiChatCmd.Flags().StringP("message", "m", "", "Message to send")
+	aiChatCmd.MarkFlagRequired("message")
+
+	// Generate command
+	rootCmd.AddCommand(generateCmd)
+	generateCmd.Flags().StringP("template", "t", "", "Template ID to use")
+	generateCmd.Flags().StringP("output", "o", ".", "Output directory")
+	generateCmd.MarkFlagRequired("template")
+
+	// Monitor command
+	rootCmd.AddCommand(monitorCmd)
+
+	// State command
+	rootCmd.AddCommand(stateCmd)
+
+	// Template commands
+	rootCmd.AddCommand(templateCmd)
+	templateCmd.AddCommand(templateListCmd)
+	templateCmd.AddCommand(templateCreateCmd)
+	templateCreateCmd.Flags().StringP("name", "n", "", "Template name")
+	templateCreateCmd.MarkFlagRequired("name")
+
+	// Version command
+	rootCmd.AddCommand(versionCmd)
 }
 
 // GetRootCmd returns the root command (for testing)

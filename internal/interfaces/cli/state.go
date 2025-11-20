@@ -17,6 +17,4 @@ var stateCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	rootCmd.AddCommand(stateCmd)
-}
+// Commands are registered in root.go init()

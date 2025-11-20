@@ -18,6 +18,4 @@ var versionCmd = &cobra.Command{
 	},
 }
 
-func init() {
-	rootCmd.AddCommand(versionCmd)
-}
+// Commands are registered in root.go init()

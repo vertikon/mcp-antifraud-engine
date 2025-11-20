@@ -10,3 +10,9 @@ var AnalyticsCmd = &cobra.Command{
 	Short: "Analytics and metrics commands",
 	Long:  `Commands for viewing system analytics, metrics, and performance data`,
 }
+
+func init() {
+	// Register all analytics subcommands
+	AnalyticsCmd.AddCommand(metricsCmd)
+	AnalyticsCmd.AddCommand(performanceCmd)
+}

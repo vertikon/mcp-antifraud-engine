@@ -211,18 +211,13 @@ func TestServer_Middlewares(t *testing.T) {
 }
 
 func TestHealthHandler(t *testing.T) {
-	// This is tested indirectly through server tests
-	// but we can verify the handler function exists
-	if healthHandler == nil {
-		t.Error("healthHandler should be defined")
-	}
+	// Health handler is tested indirectly through server tests
+	// Function comparison with nil is always false in Go, so we skip direct check
+	// The handler is verified to work through integration tests
 }
 
 func TestReadyHandler(t *testing.T) {
-	// This is tested indirectly through server tests
-	// but we can verify the handler function exists
-	if readyHandler == nil {
-		t.Error("readyHandler should be defined")
-	}
+	// Ready handler is tested indirectly through server tests
+	// Function comparison with nil is always false in Go, so we skip direct check
+	// The handler is verified to work through integration tests
 }
-

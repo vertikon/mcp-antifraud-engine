@@ -1,4 +1,4 @@
-.PHONY: build test clean lint run deps docker
+.PHONY: build test clean lint run deps docker proto proto-install proto-clean
 
 # Build the application
 build:
@@ -65,6 +65,24 @@ install:
 dev-setup: deps
 	go install github.com/golangci/golangci-lint/cmd/golangci-lint@latest
 
+# Generate protobuf code
+proto:
+	@echo "Generating protobuf code..."
+	@./scripts/generate-proto.sh
+
+# Install protoc plugins
+proto-install:
+	@echo "Installing protoc plugins..."
+	@go install google.golang.org/protobuf/cmd/protoc-gen-go@latest
+	@go install google.golang.org/grpc/cmd/protoc-gen-go-grpc@latest
+	@echo "✓ Plugins installed successfully"
+
+# Clean generated protobuf files
+proto-clean:
+	@echo "Cleaning generated protobuf files..."
+	@rm -rf api/generated/go
+	@echo "✓ Proto clean completed"
+
 # Help target
 help:
 	@echo "Available targets:"
@@ -84,4 +102,7 @@ help:
 	@echo "  build-prod    - Build for production"
 	@echo "  install       - Install application locally"
 	@echo "  dev-setup     - Development setup"
+	@echo "  proto         - Generate protobuf code"
+	@echo "  proto-install - Install protoc plugins"
+	@echo "  proto-clean   - Clean generated protobuf files"
 	@echo "  help          - Show this help message"

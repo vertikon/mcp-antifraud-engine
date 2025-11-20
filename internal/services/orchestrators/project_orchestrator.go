@@ -111,11 +111,11 @@ func (o *ProjectOrchestrator) generateAndDeploy(ctx context.Context, args map[st
 
 	o.AddStep("validate_generated")
 	structureValidator := o.validator.GetStructureValidator()
-	req := validators.StructureRequest{
+	validationReq := validators.StructureRequest{
 		Path:       result.Path,
 		StrictMode: false,
 	}
-	validationResult, err := structureValidator.Validate(ctx, req)
+	validationResult, err := structureValidator.Validate(ctx, validationReq)
 	if err != nil {
 		o.UpdateStepStatus(1, "failed", err)
 		return nil, err

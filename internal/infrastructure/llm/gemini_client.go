@@ -16,10 +16,13 @@ import (
 
 // geminiClient implements LLMClient using Google Gemini API
 type geminiClient struct {
-	apiKey  string
-	baseURL string
-	timeout time.Duration
-	client  *http.Client
+	apiKey     string
+	baseURL    string
+	timeout    time.Duration
+	client     *http.Client
+	logger     *zap.Logger
+	maxRetries int
+	retryDelay time.Duration
 }
 
 // NewGeminiClient creates a new Gemini client
@@ -32,9 +35,12 @@ func NewGeminiClient(apiKey string, baseURL string, timeout time.Duration) LLMCl
 	}
 
 	return &geminiClient{
-		apiKey:  apiKey,
-		baseURL: baseURL,
-		timeout: timeout,
+		apiKey:     apiKey,
+		baseURL:    baseURL,
+		timeout:    timeout,
+		logger:     logger.Get(),
+		maxRetries: 3,
+		retryDelay: 1 * time.Second,
 		client: &http.Client{
 			Timeout: timeout,
 		},
@@ -55,7 +61,7 @@ func (c *geminiClient) Complete(ctx context.Context, prompt string, options *Com
 		}
 	}
 
-	logger.Info("Generating Gemini completion",
+	c.logger.Info("Generating Gemini completion",
 		zap.String("model", options.Model),
 		zap.Int("prompt_length", len(prompt)),
 	)
@@ -72,7 +78,7 @@ func (c *geminiClient) Complete(ctx context.Context, prompt string, options *Com
 
 	if options.Temperature > 0 {
 		payload["generationConfig"] = map[string]interface{}{
-			"temperature": options.Temperature,
+			"temperature":     options.Temperature,
 			"maxOutputTokens": options.MaxTokens,
 		}
 	}
@@ -90,9 +96,9 @@ func (c *geminiClient) Complete(ctx context.Context, prompt string, options *Com
 
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -126,8 +132,8 @@ func (c *geminiClient) Complete(ctx context.Context, prompt string, options *Com
 	}
 
 	return &Completion{
-		Text:        result.Candidates[0].Content.Parts[0].Text,
-		Model:       options.Model,
+		Text:         result.Candidates[0].Content.Parts[0].Text,
+		Model:        options.Model,
 		FinishReason: result.Candidates[0].FinishReason,
 		Usage: &Usage{
 			PromptTokens:     result.UsageMetadata.PromptTokenCount,
@@ -151,7 +157,7 @@ func (c *geminiClient) Chat(ctx context.Context, messages []*Message, options *C
 		}
 	}
 
-	logger.Info("Generating Gemini chat completion",
+	c.logger.Info("Generating Gemini chat completion",
 		zap.String("model", options.Model),
 		zap.Int("message_count", len(messages)),
 	)
@@ -173,7 +179,7 @@ func (c *geminiClient) Chat(ctx context.Context, messages []*Message, options *C
 
 	if options.Temperature > 0 {
 		payload["generationConfig"] = map[string]interface{}{
-			"temperature": options.Temperature,
+			"temperature":     options.Temperature,
 			"maxOutputTokens": options.MaxTokens,
 		}
 	}
@@ -191,9 +197,9 @@ func (c *geminiClient) Chat(ctx context.Context, messages []*Message, options *C
 
 	req.Header.Set("Content-Type", "application/json")
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -227,8 +233,8 @@ func (c *geminiClient) Chat(ctx context.Context, messages []*Message, options *C
 	}
 
 	return &Completion{
-		Text:        result.Candidates[0].Content.Parts[0].Text,
-		Model:       options.Model,
+		Text:         result.Candidates[0].Content.Parts[0].Text,
+		Model:        options.Model,
 		FinishReason: result.Candidates[0].FinishReason,
 		Usage: &Usage{
 			PromptTokens:     result.UsageMetadata.PromptTokenCount,
@@ -244,7 +250,7 @@ func (c *geminiClient) Embed(ctx context.Context, texts []string) ([][]float64, 
 		return nil, fmt.Errorf("texts cannot be empty")
 	}
 
-	logger.Info("Generating Gemini embeddings",
+	c.logger.Info("Generating Gemini embeddings",
 		zap.Int("text_count", len(texts)),
 	)
 
@@ -298,4 +304,157 @@ func (c *geminiClient) Embed(ctx context.Context, texts []string) ([][]float64, 
 	}
 
 	return embeddings, nil
+}
+
+// ChatStream generates a streaming chat completion
+func (c *geminiClient) ChatStream(ctx context.Context, messages []*Message, options *CompletionOptions) (<-chan *Completion, error) {
+	if len(messages) == 0 {
+		return nil, fmt.Errorf("messages cannot be empty")
+	}
+
+	if options == nil {
+		options = &CompletionOptions{
+			Model:       "gemini-pro",
+			Temperature: 0.7,
+			MaxTokens:   1000,
+			Stream:      true,
+		}
+	}
+
+	c.logger.Info("Generating Gemini streaming chat completion",
+		zap.String("model", options.Model),
+		zap.Int("message_count", len(messages)),
+	)
+
+	// Convert messages to Gemini format
+	contents := make([]map[string]interface{}, len(messages))
+	for i, msg := range messages {
+		contents[i] = map[string]interface{}{
+			"role": msg.Role,
+			"parts": []map[string]interface{}{
+				{"text": msg.Content},
+			},
+		}
+	}
+
+	payload := map[string]interface{}{
+		"contents": contents,
+	}
+
+	if options.Temperature > 0 {
+		payload["generationConfig"] = map[string]interface{}{
+			"temperature":     options.Temperature,
+			"maxOutputTokens": options.MaxTokens,
+		}
+	}
+
+	jsonData, err := json.Marshal(payload)
+	if err != nil {
+		return nil, fmt.Errorf("failed to marshal payload: %w", err)
+	}
+
+	url := fmt.Sprintf("%s/models/%s:streamGenerateContent?key=%s", c.baseURL, options.Model, c.apiKey)
+	req, err := http.NewRequestWithContext(ctx, "POST", url, bytes.NewBuffer(jsonData))
+	if err != nil {
+		return nil, fmt.Errorf("failed to create request: %w", err)
+	}
+
+	req.Header.Set("Content-Type", "application/json")
+
+	resp, err := c.executeWithRetry(ctx, req)
+	if err != nil {
+		return nil, err
+	}
+
+	if resp.StatusCode != http.StatusOK {
+		resp.Body.Close()
+		body, _ := io.ReadAll(resp.Body)
+		return nil, fmt.Errorf("API error: %d - %s", resp.StatusCode, string(body))
+	}
+
+	ch := make(chan *Completion, 10)
+
+	go func() {
+		defer resp.Body.Close()
+		defer close(ch)
+
+		decoder := json.NewDecoder(resp.Body)
+		for decoder.More() {
+			var chunk struct {
+				Candidates []struct {
+					Content struct {
+						Parts []struct {
+							Text string `json:"text"`
+						} `json:"parts"`
+					} `json:"content"`
+					FinishReason string `json:"finishReason"`
+				} `json:"candidates"`
+			}
+
+			if err := decoder.Decode(&chunk); err != nil {
+				c.logger.Warn("Failed to parse stream chunk", zap.Error(err))
+				continue
+			}
+
+			if len(chunk.Candidates) > 0 && len(chunk.Candidates[0].Content.Parts) > 0 {
+				text := chunk.Candidates[0].Content.Parts[0].Text
+				ch <- &Completion{
+					Text:         text,
+					Model:        options.Model,
+					FinishReason: chunk.Candidates[0].FinishReason,
+				}
+
+				if chunk.Candidates[0].FinishReason != "" {
+					break
+				}
+			}
+		}
+	}()
+
+	return ch, nil
+}
+
+// executeWithRetry executes an HTTP request with retry logic
+func (c *geminiClient) executeWithRetry(ctx context.Context, req *http.Request) (*http.Response, error) {
+	var resp *http.Response
+	var lastErr error
+
+	for attempt := 0; attempt <= c.maxRetries; attempt++ {
+		if attempt > 0 {
+			delay := c.retryDelay * time.Duration(1<<uint(attempt-1))
+			c.logger.Warn("Retrying Gemini request",
+				zap.Int("attempt", attempt),
+				zap.Duration("delay", delay),
+			)
+			time.Sleep(delay)
+		}
+
+		resp, lastErr = c.client.Do(req)
+		if lastErr == nil && resp.StatusCode == http.StatusOK {
+			return resp, nil
+		}
+
+		if resp != nil {
+			resp.Body.Close()
+		}
+
+		if lastErr == nil && resp.StatusCode == http.StatusTooManyRequests {
+			continue
+		}
+
+		if lastErr == nil && resp.StatusCode >= 500 {
+			continue
+		}
+
+		if lastErr == nil && resp.StatusCode < 500 {
+			body, _ := io.ReadAll(resp.Body)
+			return nil, fmt.Errorf("API error: %d - %s", resp.StatusCode, string(body))
+		}
+	}
+
+	if lastErr != nil {
+		return nil, fmt.Errorf("failed to execute request after %d attempts: %w", c.maxRetries+1, lastErr)
+	}
+
+	return resp, nil
 }

@@ -63,10 +63,13 @@ type RunPodJob struct {
 
 // runpodClient implements RunPodClient
 type runpodClient struct {
-	apiKey  string
-	baseURL string
-	timeout time.Duration
-	client  *http.Client
+	apiKey     string
+	baseURL    string
+	timeout    time.Duration
+	client     *http.Client
+	logger     *zap.Logger
+	maxRetries int
+	retryDelay time.Duration
 }
 
 // NewRunPodClient creates a new RunPod client
@@ -79,9 +82,12 @@ func NewRunPodClient(apiKey string, baseURL string, timeout time.Duration) RunPo
 	}
 
 	return &runpodClient{
-		apiKey:  apiKey,
-		baseURL: baseURL,
-		timeout: timeout,
+		apiKey:     apiKey,
+		baseURL:    baseURL,
+		timeout:    timeout,
+		logger:     logger.Get(),
+		maxRetries: 3,
+		retryDelay: 1 * time.Second,
 		client: &http.Client{
 			Timeout: timeout,
 		},
@@ -97,7 +103,7 @@ func (c *runpodClient) CreateJob(ctx context.Context, config *RunPodJobConfig) (
 		return "", fmt.Errorf("image cannot be empty")
 	}
 
-	logger.Info("Creating RunPod job",
+	c.logger.Info("Creating RunPod job",
 		zap.String("image", config.Image),
 		zap.String("gpu_type", config.GPUType),
 		zap.Int("gpu_count", config.GPUCount),
@@ -105,9 +111,9 @@ func (c *runpodClient) CreateJob(ctx context.Context, config *RunPodJobConfig) (
 
 	// Build request payload
 	payload := map[string]interface{}{
-		"image":        config.Image,
-		"gpuTypeId":    config.GPUType,
-		"gpuCount":     config.GPUCount,
+		"image":               config.Image,
+		"gpuTypeId":           config.GPUType,
+		"gpuCount":            config.GPUCount,
 		"containerDiskSizeGb": 20,
 	}
 
@@ -134,9 +140,9 @@ func (c *runpodClient) CreateJob(ctx context.Context, config *RunPodJobConfig) (
 	req.Header.Set("Content-Type", "application/json")
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return "", fmt.Errorf("failed to execute request: %w", err)
+		return "", err
 	}
 	defer resp.Body.Close()
 
@@ -161,7 +167,7 @@ func (c *runpodClient) GetJobStatus(ctx context.Context, jobID string) (*RunPodJ
 		return nil, fmt.Errorf("jobID cannot be empty")
 	}
 
-	logger.Debug("Getting RunPod job status",
+	c.logger.Debug("Getting RunPod job status",
 		zap.String("job_id", jobID),
 	)
 
@@ -172,9 +178,9 @@ func (c *runpodClient) GetJobStatus(ctx context.Context, jobID string) (*RunPodJ
 
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -184,12 +190,12 @@ func (c *runpodClient) GetJobStatus(ctx context.Context, jobID string) (*RunPodJ
 	}
 
 	var result struct {
-		ID        string    `json:"id"`
-		Status    string    `json:"status"`
-		Progress  float64   `json:"progress"`
-		StartedAt time.Time `json:"startedAt"`
+		ID        string     `json:"id"`
+		Status    string     `json:"status"`
+		Progress  float64    `json:"progress"`
+		StartedAt time.Time  `json:"startedAt"`
 		EndedAt   *time.Time `json:"endedAt,omitempty"`
-		Error     string    `json:"error,omitempty"`
+		Error     string     `json:"error,omitempty"`
 	}
 
 	if err := json.NewDecoder(resp.Body).Decode(&result); err != nil {
@@ -212,7 +218,7 @@ func (c *runpodClient) CancelJob(ctx context.Context, jobID string) error {
 		return fmt.Errorf("jobID cannot be empty")
 	}
 
-	logger.Info("Canceling RunPod job",
+	c.logger.Info("Canceling RunPod job",
 		zap.String("job_id", jobID),
 	)
 
@@ -243,7 +249,7 @@ func (c *runpodClient) GetJobLogs(ctx context.Context, jobID string) ([]string, 
 		return nil, fmt.Errorf("jobID cannot be empty")
 	}
 
-	logger.Debug("Getting RunPod job logs",
+	c.logger.Debug("Getting RunPod job logs",
 		zap.String("job_id", jobID),
 	)
 
@@ -254,9 +260,9 @@ func (c *runpodClient) GetJobLogs(ctx context.Context, jobID string) ([]string, 
 
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -282,7 +288,7 @@ func (c *runpodClient) ListJobs(ctx context.Context, limit int) ([]*RunPodJob, e
 		limit = 100
 	}
 
-	logger.Debug("Listing RunPod jobs",
+	c.logger.Debug("Listing RunPod jobs",
 		zap.Int("limit", limit),
 	)
 
@@ -293,9 +299,9 @@ func (c *runpodClient) ListJobs(ctx context.Context, limit int) ([]*RunPodJob, e
 
 	req.Header.Set("Authorization", fmt.Sprintf("Bearer %s", c.apiKey))
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return nil, fmt.Errorf("failed to execute request: %w", err)
+		return nil, err
 	}
 	defer resp.Body.Close()
 
@@ -326,4 +332,50 @@ func (c *runpodClient) ListJobs(ctx context.Context, limit int) ([]*RunPodJob, e
 	}
 
 	return jobs, nil
+}
+
+// executeWithRetry executes an HTTP request with retry logic
+func (c *runpodClient) executeWithRetry(ctx context.Context, req *http.Request) (*http.Response, error) {
+	var resp *http.Response
+	var lastErr error
+
+	for attempt := 0; attempt <= c.maxRetries; attempt++ {
+		if attempt > 0 {
+			delay := c.retryDelay * time.Duration(1<<uint(attempt-1))
+			c.logger.Warn("Retrying RunPod request",
+				zap.Int("attempt", attempt),
+				zap.Duration("delay", delay),
+				zap.String("url", req.URL.String()),
+			)
+			time.Sleep(delay)
+		}
+
+		resp, lastErr = c.client.Do(req)
+		if lastErr == nil && resp.StatusCode == http.StatusOK {
+			return resp, nil
+		}
+
+		if resp != nil {
+			resp.Body.Close()
+		}
+
+		if lastErr == nil && resp.StatusCode == http.StatusTooManyRequests {
+			continue
+		}
+
+		if lastErr == nil && resp.StatusCode >= 500 {
+			continue
+		}
+
+		if lastErr == nil && resp.StatusCode < 500 {
+			body, _ := io.ReadAll(resp.Body)
+			return nil, fmt.Errorf("API error: %d - %s", resp.StatusCode, string(body))
+		}
+	}
+
+	if lastErr != nil {
+		return nil, fmt.Errorf("failed to execute request after %d attempts: %w", c.maxRetries+1, lastErr)
+	}
+
+	return resp, nil
 }

@@ -112,7 +112,8 @@ func TestEncryptionManager_EncryptDecrypt(t *testing.T) {
 }
 
 func TestEncryptionManager_EncryptDecryptWithKey(t *testing.T) {
-	manager := &Manager{}
+	mockKeyManager := new(MockKeyManager)
+	manager := NewEncryptionManager(mockKeyManager)
 
 	testKey := make([]byte, 32)
 	_, _ = rand.Read(testKey)
@@ -131,7 +132,8 @@ func TestEncryptionManager_EncryptDecryptWithKey(t *testing.T) {
 }
 
 func TestEncryptionManager_InvalidKey(t *testing.T) {
-	manager := &Manager{}
+	mockKeyManager := new(MockKeyManager)
+	manager := NewEncryptionManager(mockKeyManager)
 
 	plaintext := []byte("Test data")
 	invalidKey := make([]byte, 16) // Wrong size

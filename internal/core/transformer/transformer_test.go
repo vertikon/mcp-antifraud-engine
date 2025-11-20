@@ -20,10 +20,10 @@ func TestNewGLMTransformer(t *testing.T) {
 			Dropout:  0.1,
 		},
 		FeedForward: FeedForwardConfig{
-			HiddenSize:   512,
-			Intermediate: 2048,
-			Dropout:      0.1,
-			Activation:   "gelu",
+			HiddenSize:       512,
+			IntermediateSize: 2048,
+			Dropout:          0.1,
+			Activation:       "gelu",
 		},
 		LayerNormEps: 1e-5,
 	}
@@ -59,9 +59,9 @@ func TestGLMTransformer_Forward(t *testing.T) {
 			HeadDim:  64,
 		},
 		FeedForward: FeedForwardConfig{
-			HiddenSize:   512,
-			Intermediate: 2048,
-			Activation:   "gelu",
+			HiddenSize:       512,
+			IntermediateSize: 2048,
+			Activation:       "gelu",
 		},
 		LayerNormEps: 1e-5,
 	}
@@ -74,7 +74,7 @@ func TestGLMTransformer_Forward(t *testing.T) {
 	}
 
 	ctx := context.Background()
-	output, err := transformer.Forward(ctx, input, nil)
+	output, err := transformer.Forward(ctx, input)
 	if err != nil {
 		t.Fatalf("Forward() error = %v", err)
 	}

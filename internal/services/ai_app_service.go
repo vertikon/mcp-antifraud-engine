@@ -12,15 +12,15 @@ import (
 
 // AIAppService provides application-level AI services
 type AIAppService struct {
-	llmInterface *core.LLMInterface
-	logger       *zap.Logger
+	llmClient core.LLMClient
+	logger    *zap.Logger
 }
 
 // NewAIAppService creates a new AI app service
-func NewAIAppService(llmInterface *core.LLMInterface) *AIAppService {
+func NewAIAppService(llmClient core.LLMClient) *AIAppService {
 	return &AIAppService{
-		llmInterface: llmInterface,
-		logger:       logger.WithContext(context.Background()),
+		llmClient: llmClient,
+		logger:    logger.WithContext(context.Background()),
 	}
 }
 
@@ -55,7 +55,7 @@ func (s *AIAppService) Chat(ctx context.Context, req *dtos.ChatRequest) (*dtos.C
 	}
 
 	// Generate completion
-	resp, err := s.llmInterface.Generate(ctx, llmReq)
+	resp, err := s.llmClient.Generate(ctx, llmReq)
 	if err != nil {
 		s.logger.Error("Failed to generate chat response", zap.Error(err))
 		return nil, fmt.Errorf("chat generation failed: %w", err)
@@ -103,7 +103,7 @@ func (s *AIAppService) Generate(ctx context.Context, req *dtos.GenerateRequest) 
 	}
 
 	// Generate completion
-	resp, err := s.llmInterface.Generate(ctx, llmReq)
+	resp, err := s.llmClient.Generate(ctx, llmReq)
 	if err != nil {
 		s.logger.Error("Failed to generate content", zap.Error(err))
 		return nil, fmt.Errorf("generation failed: %w", err)
@@ -162,7 +162,7 @@ func (s *AIAppService) ListModels(ctx context.Context) ([]string, error) {
 	s.logger.Info("Listing AI models")
 
 	// Get all available models from all providers
-	modelsMap, err := s.llmInterface.GetModels(ctx)
+	modelsMap, err := s.llmClient.GetModels(ctx)
 	if err != nil {
 		s.logger.Error("Failed to list models", zap.Error(err))
 		return nil, fmt.Errorf("failed to list models: %w", err)

@@ -29,7 +29,7 @@ func main() {
 	ctx, cancel := context.WithTimeout(context.Background(), 10*time.Second)
 	defer cancel()
 
-	fmt.Println("=== Exemplo de Cliente gRPC para MCP-HULK ===\n")
+	fmt.Println("=== Exemplo de Cliente gRPC para MCP-HULK ===")
 
 	// Exemplo 1: MCP Service
 	exampleMCPService(ctx, conn)
@@ -241,4 +241,3 @@ func truncateString(s string, maxLen int) string {
 	}
 	return s[:maxLen] + "..."
 }
-

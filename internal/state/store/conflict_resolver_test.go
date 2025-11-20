@@ -158,9 +158,6 @@ func TestConflictResolverImpl_GetConflictStats(t *testing.T) {
 	_, _ = resolver.Resolve(ctx, conflict)
 
 	stats := resolver.GetConflictStats()
-	if stats == nil {
-		t.Fatal("GetConflictStats() returned nil")
-	}
 
 	if stats.TotalConflicts == 0 {
 		t.Error("TotalConflicts should be > 0")

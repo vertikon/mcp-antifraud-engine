@@ -84,9 +84,9 @@ func (m *mockGraphClientForIndexer) DeleteNode(ctx context.Context, id string) e
 
 func TestNewKnowledgeStore(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
 
-	store := NewKnowledgeStore(repo, indexer)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	if store == nil {
 		t.Fatal("NewKnowledgeStore returned nil")
@@ -101,8 +101,8 @@ func TestNewKnowledgeStore(t *testing.T) {
 
 func TestKnowledgeStore_AddKnowledge(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	knowledge, err := store.AddKnowledge(ctx, "test knowledge", "test description")
@@ -121,8 +121,8 @@ func TestKnowledgeStore_AddKnowledge(t *testing.T) {
 
 func TestKnowledgeStore_AddDocument(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	knowledge, _ := store.AddKnowledge(ctx, "test", "desc")
@@ -137,8 +137,8 @@ func TestKnowledgeStore_AddDocument(t *testing.T) {
 
 func TestKnowledgeStore_GetKnowledge(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	created, _ := store.AddKnowledge(ctx, "test", "desc")
@@ -157,8 +157,8 @@ func TestKnowledgeStore_GetKnowledge(t *testing.T) {
 
 func TestKnowledgeStore_DeleteKnowledge(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	knowledge, _ := store.AddKnowledge(ctx, "test", "desc")
@@ -179,8 +179,8 @@ func TestKnowledgeStore_DeleteKnowledge(t *testing.T) {
 
 func TestKnowledgeStore_GetStats(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	knowledge, _ := store.AddKnowledge(ctx, "test", "desc")
@@ -205,8 +205,8 @@ func TestKnowledgeStore_GetStats(t *testing.T) {
 
 func TestKnowledgeStore_IncrementVersion(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	knowledge, _ := store.AddKnowledge(ctx, "test", "desc")
@@ -227,8 +227,8 @@ func TestKnowledgeStore_IncrementVersion(t *testing.T) {
 
 func TestKnowledgeStore_BulkIndex(t *testing.T) {
 	repo := newMockKnowledgeRepository()
-	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, 1000, 200)
-	store := NewKnowledgeStore(repo, indexer)
+	indexer := NewIndexer(&mockVectorClientForIndexer{}, &mockGraphClientForIndexer{}, &mockEmbedder{}, 1000, 200)
+	store := NewKnowledgeStore(repo, indexer, &mockEmbedder{})
 
 	ctx := context.Background()
 	knowledge, _ := store.AddKnowledge(ctx, "test", "desc")

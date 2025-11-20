@@ -124,8 +124,8 @@ func TestStateCacheImpl_GetStats(t *testing.T) {
 
 	// Perform operations
 	_ = cache.Set(ctx, "key1", "value1", CacheLevelL1, 5*time.Minute)
-	_ = cache.Get(ctx, "key1")
-	_ = cache.Get(ctx, "nonexistent")
+	_, _ = cache.Get(ctx, "key1")
+	_, _ = cache.Get(ctx, "nonexistent")
 
 	stats, err := cache.GetStats(ctx)
 	if err != nil {

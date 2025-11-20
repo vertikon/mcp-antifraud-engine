@@ -54,10 +54,13 @@ type SearchResult struct {
 
 // qdrantClient implements VectorClient using Qdrant
 type qdrantClient struct {
-	url     string
-	apiKey  string
-	timeout time.Duration
-	client  *http.Client
+	url        string
+	apiKey     string
+	timeout    time.Duration
+	client     *http.Client
+	logger     *zap.Logger
+	maxRetries int
+	retryDelay time.Duration
 }
 
 // NewQdrantClient creates a new Qdrant client
@@ -70,9 +73,12 @@ func NewQdrantClient(url string, apiKey string, timeout time.Duration) VectorCli
 	}
 
 	return &qdrantClient{
-		url:     url,
-		apiKey:  apiKey,
-		timeout: timeout,
+		url:        url,
+		apiKey:     apiKey,
+		timeout:    timeout,
+		logger:     logger.Get(),
+		maxRetries: 3,
+		retryDelay: 1 * time.Second,
 		client: &http.Client{
 			Timeout: timeout,
 		},
@@ -88,7 +94,7 @@ func (c *qdrantClient) CreateCollection(ctx context.Context, collectionName stri
 		return fmt.Errorf("dimension must be greater than 0")
 	}
 
-	logger.Info("Creating Qdrant collection",
+	c.logger.Info("Creating Qdrant collection",
 		zap.String("collection", collectionName),
 		zap.Int("dimension", dimension),
 	)
@@ -116,9 +122,9 @@ func (c *qdrantClient) CreateCollection(ctx context.Context, collectionName stri
 		req.Header.Set("api-key", c.apiKey)
 	}
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return fmt.Errorf("failed to execute request: %w", err)
+		return err
 	}
 	defer resp.Body.Close()
 
@@ -127,7 +133,7 @@ func (c *qdrantClient) CreateCollection(ctx context.Context, collectionName stri
 		return fmt.Errorf("API error: %d - %s", resp.StatusCode, string(body))
 	}
 
-	logger.Info("Created Qdrant collection",
+	c.logger.Info("Created Qdrant collection",
 		zap.String("collection", collectionName),
 	)
 
@@ -140,7 +146,7 @@ func (c *qdrantClient) DeleteCollection(ctx context.Context, collectionName stri
 		return fmt.Errorf("collection name cannot be empty")
 	}
 
-	logger.Info("Deleting Qdrant collection",
+	c.logger.Info("Deleting Qdrant collection",
 		zap.String("collection", collectionName),
 	)
 
@@ -154,9 +160,9 @@ func (c *qdrantClient) DeleteCollection(ctx context.Context, collectionName stri
 		req.Header.Set("api-key", c.apiKey)
 	}
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return fmt.Errorf("failed to execute request: %w", err)
+		return err
 	}
 	defer resp.Body.Close()
 
@@ -165,7 +171,7 @@ func (c *qdrantClient) DeleteCollection(ctx context.Context, collectionName stri
 		return fmt.Errorf("API error: %d - %s", resp.StatusCode, string(body))
 	}
 
-	logger.Info("Deleted Qdrant collection",
+	c.logger.Info("Deleted Qdrant collection",
 		zap.String("collection", collectionName),
 	)
 
@@ -178,7 +184,7 @@ func (c *qdrantClient) UpsertVectors(ctx context.Context, collectionName string,
 		return fmt.Errorf("vectors cannot be empty")
 	}
 
-	logger.Info("Upserting vectors",
+	c.logger.Info("Upserting vectors",
 		zap.String("collection", collectionName),
 		zap.Int("count", len(vectors)),
 	)
@@ -213,9 +219,9 @@ func (c *qdrantClient) UpsertVectors(ctx context.Context, collectionName string,
 		req.Header.Set("api-key", c.apiKey)
 	}
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return fmt.Errorf("failed to execute request: %w", err)
+		return err
 	}
 	defer resp.Body.Close()
 
@@ -236,15 +242,15 @@ func (c *qdrantClient) SearchVectors(ctx context.Context, collectionName string,
 		limit = 10
 	}
 
-	logger.Info("Searching vectors",
+	c.logger.Info("Searching vectors",
 		zap.String("collection", collectionName),
 		zap.Int("vector_dim", len(queryVector)),
 		zap.Int("limit", limit),
 	)
 
 	payload := map[string]interface{}{
-		"vector": queryVector,
-		"limit":  limit,
+		"vector":       queryVector,
+		"limit":        limit,
 		"with_payload": true,
 		"with_vector":  true,
 	}
@@ -297,7 +303,7 @@ func (c *qdrantClient) SearchVectors(ctx context.Context, collectionName string,
 			Score:    r.Score,
 			Vector:   r.Vector,
 			Payload:  r.Payload,
-			Metadata:  make(map[string]interface{}),
+			Metadata: make(map[string]interface{}),
 		}
 	}
 
@@ -310,7 +316,7 @@ func (c *qdrantClient) DeleteVectors(ctx context.Context, collectionName string,
 		return fmt.Errorf("ids cannot be empty")
 	}
 
-	logger.Info("Deleting vectors",
+	c.logger.Info("Deleting vectors",
 		zap.String("collection", collectionName),
 		zap.Int("count", len(ids)),
 	)
@@ -335,9 +341,9 @@ func (c *qdrantClient) DeleteVectors(ctx context.Context, collectionName string,
 		req.Header.Set("api-key", c.apiKey)
 	}
 
-	resp, err := c.client.Do(req)
+	resp, err := c.executeWithRetry(ctx, req)
 	if err != nil {
-		return fmt.Errorf("failed to execute request: %w", err)
+		return err
 	}
 	defer resp.Body.Close()
 
@@ -355,15 +361,15 @@ func (c *qdrantClient) GetVector(ctx context.Context, collectionName string, id 
 		return nil, fmt.Errorf("id cannot be empty")
 	}
 
-	logger.Debug("Getting vector",
+	c.logger.Debug("Getting vector",
 		zap.String("collection", collectionName),
 		zap.String("id", id),
 	)
 
 	payload := map[string]interface{}{
-		"ids":            []string{id},
-		"with_payload":   true,
-		"with_vector":    true,
+		"ids":          []string{id},
+		"with_payload": true,
+		"with_vector":  true,
 	}
 
 	jsonData, err := json.Marshal(payload)
@@ -418,4 +424,50 @@ func (c *qdrantClient) GetVector(ctx context.Context, collectionName string, id 
 		Payload:  r.Payload,
 		Metadata: make(map[string]interface{}),
 	}, nil
+}
+
+// executeWithRetry executes an HTTP request with retry logic
+func (c *qdrantClient) executeWithRetry(ctx context.Context, req *http.Request) (*http.Response, error) {
+	var resp *http.Response
+	var lastErr error
+
+	for attempt := 0; attempt <= c.maxRetries; attempt++ {
+		if attempt > 0 {
+			delay := c.retryDelay * time.Duration(1<<uint(attempt-1))
+			c.logger.Warn("Retrying Qdrant request",
+				zap.Int("attempt", attempt),
+				zap.Duration("delay", delay),
+				zap.String("url", req.URL.String()),
+			)
+			time.Sleep(delay)
+		}
+
+		resp, lastErr = c.client.Do(req)
+		if lastErr == nil && resp.StatusCode == http.StatusOK {
+			return resp, nil
+		}
+
+		if resp != nil {
+			resp.Body.Close()
+		}
+
+		if lastErr == nil && resp.StatusCode == http.StatusTooManyRequests {
+			continue
+		}
+
+		if lastErr == nil && resp.StatusCode >= 500 {
+			continue
+		}
+
+		if lastErr == nil && resp.StatusCode < 500 {
+			body, _ := io.ReadAll(resp.Body)
+			return nil, fmt.Errorf("API error: %d - %s", resp.StatusCode, string(body))
+		}
+	}
+
+	if lastErr != nil {
+		return nil, fmt.Errorf("failed to execute request after %d attempts: %w", c.maxRetries+1, lastErr)
+	}
+
+	return resp, nil
 }

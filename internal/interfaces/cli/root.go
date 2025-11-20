@@ -54,6 +54,8 @@ func registerCommands() {
 	rootCmd.AddCommand(aiCmd)
 	aiCmd.AddCommand(aiChatCmd)
 	aiChatCmd.Flags().StringP("message", "m", "", "Message to send")
+	aiChatCmd.Flags().String("model", "", "AI model to use (default: gpt-3.5-turbo)")
+	aiChatCmd.Flags().Float64("temperature", 0.7, "Temperature for generation")
 	aiChatCmd.MarkFlagRequired("message")
 
 	// Generate command
@@ -62,8 +64,10 @@ func registerCommands() {
 	generateCmd.Flags().StringP("output", "o", ".", "Output directory")
 	generateCmd.MarkFlagRequired("template")
 
-	// Monitor command
+	// Monitor commands
 	rootCmd.AddCommand(monitorCmd)
+	monitorCmd.AddCommand(monitorHealthCmd)
+	monitorCmd.AddCommand(monitorMetricsCmd)
 
 	// State command
 	rootCmd.AddCommand(stateCmd)
@@ -73,6 +77,9 @@ func registerCommands() {
 	templateCmd.AddCommand(templateListCmd)
 	templateCmd.AddCommand(templateCreateCmd)
 	templateCreateCmd.Flags().StringP("name", "n", "", "Template name")
+	templateCreateCmd.Flags().StringP("description", "d", "", "Template description")
+	templateCreateCmd.Flags().StringP("content", "c", "", "Template content")
+	templateCreateCmd.Flags().StringP("stack", "s", "go-premium", "Stack type")
 	templateCreateCmd.MarkFlagRequired("name")
 
 	// Version command

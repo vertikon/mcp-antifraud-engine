@@ -12,27 +12,28 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// AuthManager defines interface for authentication
-type AuthManager interface {
-	ValidateToken(token string) (string, error) // Returns user ID
-	HasPermission(userID string, resource string, action string) bool
-}
-
-// AuthInterceptor provides authentication for gRPC requests
+// AuthInterceptor provides authentication and authorization for gRPC requests
 type AuthInterceptor struct {
-	authManager AuthManager
-	logger      *zap.Logger
+	logger        *zap.Logger
+	enabled       bool
+	allowedTokens map[string]bool
 }
 
-// NewAuthInterceptor creates a new auth interceptor
-func NewAuthInterceptor(authManager AuthManager) *AuthInterceptor {
+// NewAuthInterceptor creates a new authentication interceptor
+func NewAuthInterceptor(enabled bool, allowedTokens []string) *AuthInterceptor {
+	tokenMap := make(map[string]bool)
+	for _, token := range allowedTokens {
+		tokenMap[token] = true
+	}
+
 	return &AuthInterceptor{
-		authManager: authManager,
-		logger:      logger.Get(),
+		logger:        logger.WithContext(nil),
+		enabled:       enabled,
+		allowedTokens: tokenMap,
 	}
 }
 
-// Unary returns unary server interceptor
+// Unary returns a unary server interceptor for authentication
 func (a *AuthInterceptor) Unary() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
@@ -40,41 +41,52 @@ func (a *AuthInterceptor) Unary() grpc.UnaryServerInterceptor {
 		info *grpc.UnaryServerInfo,
 		handler grpc.UnaryHandler,
 	) (interface{}, error) {
+		if !a.enabled {
+			return handler(ctx, req)
+		}
+
+		// Skip auth for health check endpoints
+		if strings.Contains(info.FullMethod, "GetHealth") ||
+			strings.Contains(info.FullMethod, "GetStatus") {
+			return handler(ctx, req)
+		}
+
 		// Extract metadata
 		md, ok := metadata.FromIncomingContext(ctx)
 		if !ok {
-			return nil, status.Error(codes.Unauthenticated, "metadata not provided")
+			a.logger.Warn("No metadata found in request", zap.String("method", info.FullMethod))
+			return nil, status.Error(codes.Unauthenticated, "authentication required")
 		}
 
-		// Extract authorization token
+		// Check for authorization token
 		authHeaders := md.Get("authorization")
 		if len(authHeaders) == 0 {
-			return nil, status.Error(codes.Unauthenticated, "authorization header required")
+			a.logger.Warn("No authorization header found", zap.String("method", info.FullMethod))
+			return nil, status.Error(codes.Unauthenticated, "authorization token required")
 		}
 
-		authHeader := authHeaders[0]
-		parts := strings.Split(authHeader, " ")
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			return nil, status.Error(codes.Unauthenticated, "invalid authorization header format")
+		// Extract token (Bearer <token> or just <token>)
+		token := authHeaders[0]
+		if strings.HasPrefix(token, "Bearer ") {
+			token = strings.TrimPrefix(token, "Bearer ")
 		}
-
-		token := parts[1]
+		token = strings.TrimSpace(token)
 
 		// Validate token
-		userID, err := a.authManager.ValidateToken(token)
-		if err != nil {
-			a.logger.Warn("Token validation failed", zap.Error(err))
-			return nil, status.Error(codes.Unauthenticated, "invalid or expired token")
+		if !a.allowedTokens[token] {
+			a.logger.Warn("Invalid token", zap.String("method", info.FullMethod))
+			return nil, status.Error(codes.Unauthenticated, "invalid token")
 		}
 
-		// Add user ID to context
-		ctx = context.WithValue(ctx, "user_id", userID)
+		// Add token to context for downstream use
+		ctx = context.WithValue(ctx, "auth_token", token)
 
+		a.logger.Debug("Request authenticated", zap.String("method", info.FullMethod))
 		return handler(ctx, req)
 	}
 }
 
-// Stream returns stream server interceptor
+// Stream returns a stream server interceptor for authentication
 func (a *AuthInterceptor) Stream() grpc.StreamServerInterceptor {
 	return func(
 		srv interface{},
@@ -82,63 +94,44 @@ func (a *AuthInterceptor) Stream() grpc.StreamServerInterceptor {
 		info *grpc.StreamServerInfo,
 		handler grpc.StreamHandler,
 	) error {
+		if !a.enabled {
+			return handler(srv, ss)
+		}
+
 		ctx := ss.Context()
+
+		// Skip auth for health check endpoints
+		if strings.Contains(info.FullMethod, "GetHealth") ||
+			strings.Contains(info.FullMethod, "GetStatus") {
+			return handler(srv, ss)
+		}
+
+		// Extract metadata
 		md, ok := metadata.FromIncomingContext(ctx)
 		if !ok {
-			return status.Error(codes.Unauthenticated, "metadata not provided")
+			a.logger.Warn("No metadata found in stream request", zap.String("method", info.FullMethod))
+			return status.Error(codes.Unauthenticated, "authentication required")
 		}
 
+		// Check for authorization token
 		authHeaders := md.Get("authorization")
 		if len(authHeaders) == 0 {
-			return status.Error(codes.Unauthenticated, "authorization header required")
+			a.logger.Warn("No authorization header in stream", zap.String("method", info.FullMethod))
+			return status.Error(codes.Unauthenticated, "authorization token required")
 		}
 
-		authHeader := authHeaders[0]
-		parts := strings.Split(authHeader, " ")
-		if len(parts) != 2 || parts[0] != "Bearer" {
-			return status.Error(codes.Unauthenticated, "invalid authorization header format")
+		// Extract and validate token
+		token := authHeaders[0]
+		if strings.HasPrefix(token, "Bearer ") {
+			token = strings.TrimPrefix(token, "Bearer ")
+		}
+		token = strings.TrimSpace(token)
+
+		if !a.allowedTokens[token] {
+			a.logger.Warn("Invalid token in stream", zap.String("method", info.FullMethod))
+			return status.Error(codes.Unauthenticated, "invalid token")
 		}
 
-		token := parts[1]
-		userID, err := a.authManager.ValidateToken(token)
-		if err != nil {
-			return status.Error(codes.Unauthenticated, "invalid or expired token")
-		}
-
-		ctx = context.WithValue(ctx, "user_id", userID)
-		return handler(srv, &wrappedServerStream{ServerStream: ss, ctx: ctx})
-	}
-}
-
-// wrappedServerStream wraps ServerStream to override context
-type wrappedServerStream struct {
-	grpc.ServerStream
-	ctx context.Context
-}
-
-func (w *wrappedServerStream) Context() context.Context {
-	return w.ctx
-}
-
-// RBACInterceptor creates RBAC interceptor for gRPC
-func RBACInterceptor(authManager AuthManager, resource string, action string) grpc.UnaryServerInterceptor {
-	return func(
-		ctx context.Context,
-		req interface{},
-		info *grpc.UnaryServerInfo,
-		handler grpc.UnaryHandler,
-	) (interface{}, error) {
-		// Get user ID from context
-		userID, ok := ctx.Value("user_id").(string)
-		if !ok {
-			return nil, status.Error(codes.Unauthenticated, "user not authenticated")
-		}
-
-		// Check permission
-		if !authManager.HasPermission(userID, resource, action) {
-			return nil, status.Error(codes.PermissionDenied, "insufficient permissions")
-		}
-
-		return handler(ctx, req)
+		return handler(srv, ss)
 	}
 }

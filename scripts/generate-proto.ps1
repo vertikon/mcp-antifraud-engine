@@ -24,8 +24,15 @@ function Write-ColorOutput($ForegroundColor, $Message) {
     $host.UI.RawUI.ForegroundColor = $fc
 }
 
-# Diretórios
-$RootDir = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+# Diretórios - usar diretório atual de trabalho
+$RootDir = $PWD
+if ($PSScriptRoot) {
+    $ScriptParent = Split-Path -Parent $PSScriptRoot
+    $PossibleRoot = Split-Path -Parent $ScriptParent
+    if (Test-Path (Join-Path $PossibleRoot "api\proto")) {
+        $RootDir = $PossibleRoot
+    }
+}
 $ProtoDir = Join-Path $RootDir "api\proto"
 $GeneratedDir = Join-Path $RootDir "api\generated\go"
 $GoPath = $env:GOPATH
@@ -195,7 +202,7 @@ foreach ($ProtoFile in $ProtoFiles) {
             $FailCount++
         }
     } catch {
-        Write-ColorOutput Red "  ✗ Erro ao gerar $ProtoName: $_"
+        Write-ColorOutput Red "  ✗ Erro ao gerar $ProtoName`: $($_.Exception.Message)"
         $FailCount++
     }
 }

@@ -7,10 +7,11 @@ import (
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
 	"google.golang.org/grpc"
+	"google.golang.org/grpc/peer"
 	"google.golang.org/grpc/status"
 )
 
-// LoggingInterceptor provides logging for gRPC requests
+// LoggingInterceptor provides structured logging for gRPC requests
 type LoggingInterceptor struct {
 	logger *zap.Logger
 }
@@ -18,11 +19,11 @@ type LoggingInterceptor struct {
 // NewLoggingInterceptor creates a new logging interceptor
 func NewLoggingInterceptor() *LoggingInterceptor {
 	return &LoggingInterceptor{
-		logger: logger.Get(),
+		logger: logger.WithContext(nil),
 	}
 }
 
-// Unary returns unary server interceptor
+// Unary returns a unary server interceptor for logging
 func (l *LoggingInterceptor) Unary() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
@@ -32,31 +33,46 @@ func (l *LoggingInterceptor) Unary() grpc.UnaryServerInterceptor {
 	) (interface{}, error) {
 		start := time.Now()
 
-		// Process request
+		// Extract peer information
+		p, _ := peer.FromContext(ctx)
+		clientAddr := "unknown"
+		if p != nil {
+			clientAddr = p.Addr.String()
+		}
+
+		// Log request start
+		l.logger.Info("gRPC request started",
+			zap.String("method", info.FullMethod),
+			zap.String("client", clientAddr),
+		)
+
+		// Execute handler
 		resp, err := handler(ctx, req)
 
 		// Calculate duration
 		duration := time.Since(start)
-
-		// Get status code
 		code := status.Code(err)
-		if err == nil {
-			code = status.Code(nil)
+
+		// Log request completion
+		fields := []zap.Field{
+			zap.String("method", info.FullMethod),
+			zap.String("client", clientAddr),
+			zap.Duration("duration", duration),
+			zap.String("code", code.String()),
 		}
 
-		// Log request
-		l.logger.Info("gRPC request",
-			zap.String("method", info.FullMethod),
-			zap.String("code", code.String()),
-			zap.Duration("duration", duration),
-			zap.Error(err),
-		)
+		if err != nil {
+			fields = append(fields, zap.Error(err))
+			l.logger.Error("gRPC request failed", fields...)
+		} else {
+			l.logger.Info("gRPC request completed", fields...)
+		}
 
 		return resp, err
 	}
 }
 
-// Stream returns stream server interceptor
+// Stream returns a stream server interceptor for logging
 func (l *LoggingInterceptor) Stream() grpc.StreamServerInterceptor {
 	return func(
 		srv interface{},
@@ -66,17 +82,36 @@ func (l *LoggingInterceptor) Stream() grpc.StreamServerInterceptor {
 	) error {
 		start := time.Now()
 
+		ctx := ss.Context()
+		p, _ := peer.FromContext(ctx)
+		clientAddr := "unknown"
+		if p != nil {
+			clientAddr = p.Addr.String()
+		}
+
+		l.logger.Info("gRPC stream started",
+			zap.String("method", info.FullMethod),
+			zap.String("client", clientAddr),
+		)
+
 		err := handler(srv, ss)
 
 		duration := time.Since(start)
 		code := status.Code(err)
 
-		l.logger.Info("gRPC stream",
+		fields := []zap.Field{
 			zap.String("method", info.FullMethod),
-			zap.String("code", code.String()),
+			zap.String("client", clientAddr),
 			zap.Duration("duration", duration),
-			zap.Error(err),
-		)
+			zap.String("code", code.String()),
+		}
+
+		if err != nil {
+			fields = append(fields, zap.Error(err))
+			l.logger.Error("gRPC stream failed", fields...)
+		} else {
+			l.logger.Info("gRPC stream completed", fields...)
+		}
 
 		return err
 	}

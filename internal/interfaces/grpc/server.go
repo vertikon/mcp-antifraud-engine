@@ -87,20 +87,27 @@ func NewServer(config *ServerConfig) *Server {
 		}),
 	}
 
-	// Add interceptors
+	// Add interceptors in order: logging -> metrics -> auth
+	// Always add metrics interceptor for observability
+	metricsInterceptor := interceptors.NewMetricsInterceptor()
+	opts = append(opts, grpc.UnaryInterceptor(metricsInterceptor.Unary()))
+	opts = append(opts, grpc.StreamInterceptor(metricsInterceptor.Stream()))
+
+	// Add logging interceptor if enabled
 	if config.EnableLogging {
 		loggingInterceptor := interceptors.NewLoggingInterceptor()
 		opts = append(opts, grpc.UnaryInterceptor(loggingInterceptor.Unary()))
 		opts = append(opts, grpc.StreamInterceptor(loggingInterceptor.Stream()))
 	}
 
-	// Note: Auth and RateLimit interceptors require dependencies
-	// They should be configured separately with proper dependencies
-	// if config.EnableAuth {
-	// 	authInterceptor := interceptors.NewAuthInterceptor(authManager)
-	// 	opts = append(opts, grpc.UnaryInterceptor(authInterceptor.Unary()))
-	// 	opts = append(opts, grpc.StreamInterceptor(authInterceptor.Stream()))
-	// }
+	// Add auth interceptor if enabled
+	if config.EnableAuth {
+		// Default: allow empty token list (can be configured via environment)
+		allowedTokens := []string{} // Should be loaded from config
+		authInterceptor := interceptors.NewAuthInterceptor(true, allowedTokens)
+		opts = append(opts, grpc.UnaryInterceptor(authInterceptor.Unary()))
+		opts = append(opts, grpc.StreamInterceptor(authInterceptor.Stream()))
+	}
 
 	// if config.EnableRateLimit {
 	// 	rateLimitInterceptor := interceptors.NewRateLimitInterceptor(rateLimiter, 100, time.Minute)
@@ -130,8 +137,17 @@ func (s *Server) RegisterService(service ServiceRegistrar) {
 	s.logger.Info("gRPC service registered", zap.String("service", service.Name()))
 }
 
-// Start starts the gRPC server
-func (s *Server) Start(ctx context.Context) error {
+// Start starts the gRPC server on the given listener
+func (s *Server) Start(lis net.Listener) error {
+	s.logger.Info("Starting gRPC server",
+		zap.String("address", lis.Addr().String()),
+		zap.Int("services", len(s.services)))
+
+	return s.server.Serve(lis)
+}
+
+// StartWithContext starts the gRPC server and waits for context cancellation
+func (s *Server) StartWithContext(ctx context.Context) error {
 	addr := fmt.Sprintf("%s:%d", s.config.Host, s.config.Port)
 	lis, err := net.Listen("tcp", addr)
 	if err != nil {
@@ -143,17 +159,21 @@ func (s *Server) Start(ctx context.Context) error {
 		zap.Int("services", len(s.services)))
 
 	// Start server in goroutine
+	errChan := make(chan error, 1)
 	go func() {
 		if err := s.server.Serve(lis); err != nil {
-			s.logger.Error("gRPC server failed", zap.Error(err))
+			errChan <- err
 		}
 	}()
 
-	// Wait for context cancellation
-	<-ctx.Done()
-	s.logger.Info("Shutting down gRPC server")
-
-	return nil
+	// Wait for context cancellation or error
+	select {
+	case err := <-errChan:
+		return err
+	case <-ctx.Done():
+		s.logger.Info("Shutting down gRPC server")
+		return nil
+	}
 }
 
 // Stop gracefully stops the gRPC server

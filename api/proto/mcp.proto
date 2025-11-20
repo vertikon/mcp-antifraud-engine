@@ -1,0 +1,110 @@
+syntax = "proto3";
+
+package mcp.v1;
+
+option go_package = "github.com/vertikon/mcp-hulk/api/generated/go/mcp/v1;mcpv1";
+
+import "google/protobuf/timestamp.proto";
+
+// MCPService provides operations for managing MCPs
+service MCPService {
+  // CreateMCP creates a new MCP
+  rpc CreateMCP(CreateMCPRequest) returns (MCPResponse);
+
+  // ListMCPs lists all MCPs
+  rpc ListMCPs(ListMCPsRequest) returns (ListMCPsResponse);
+
+  // GetMCP retrieves an MCP by ID
+  rpc GetMCP(GetMCPRequest) returns (MCPResponse);
+
+  // UpdateMCP updates an existing MCP
+  rpc UpdateMCP(UpdateMCPRequest) returns (MCPResponse);
+
+  // DeleteMCP deletes an MCP by ID
+  rpc DeleteMCP(DeleteMCPRequest) returns (DeleteMCPResponse);
+
+  // GenerateMCP generates an MCP from a template
+  rpc GenerateMCP(GenerateMCPRequest) returns (GenerateMCPResponse);
+
+  // ValidateMCP validates an MCP
+  rpc ValidateMCP(ValidateMCPRequest) returns (ValidateMCPResponse);
+}
+
+// CreateMCPRequest represents a request to create an MCP
+message CreateMCPRequest {
+  string name = 1;
+  string description = 2;
+  map<string, string> config = 3;
+}
+
+// ListMCPsRequest represents a request to list MCPs
+message ListMCPsRequest {
+  string limit = 1;
+  string offset = 2;
+}
+
+// ListMCPsResponse represents a response containing multiple MCPs
+message ListMCPsResponse {
+  repeated MCPResponse mcps = 1;
+  int32 total = 2;
+}
+
+// GetMCPRequest represents a request to get an MCP
+message GetMCPRequest {
+  string id = 1;
+}
+
+// UpdateMCPRequest represents a request to update an MCP
+message UpdateMCPRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  map<string, string> config = 4;
+}
+
+// DeleteMCPRequest represents a request to delete an MCP
+message DeleteMCPRequest {
+  string id = 1;
+}
+
+// DeleteMCPResponse represents a response from deleting an MCP
+message DeleteMCPResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// GenerateMCPRequest represents a request to generate an MCP
+message GenerateMCPRequest {
+  string template_id = 1;
+  map<string, string> parameters = 2;
+  string output_path = 3;
+}
+
+// GenerateMCPResponse represents a response from MCP generation
+message GenerateMCPResponse {
+  string job_id = 1;
+  string status = 2;
+}
+
+// ValidateMCPRequest represents a request to validate an MCP
+message ValidateMCPRequest {
+  string id = 1;
+}
+
+// ValidateMCPResponse represents a response from MCP validation
+message ValidateMCPResponse {
+  string mcp_id = 1;
+  bool valid = 2;
+  repeated string errors = 3;
+}
+
+// MCPResponse represents an MCP
+message MCPResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  map<string, string> config = 4;
+  string status = 5;
+  string created_at = 6;
+  string updated_at = 7;
+}

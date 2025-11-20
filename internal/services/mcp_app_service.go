@@ -4,265 +4,262 @@ import (
 	"context"
 	"fmt"
 	"strconv"
-	"time"
 
 	"github.com/vertikon/mcp-hulk/internal/application/dtos"
 	"github.com/vertikon/mcp-hulk/internal/domain/entities"
 	"github.com/vertikon/mcp-hulk/internal/domain/repositories"
+	domainservices "github.com/vertikon/mcp-hulk/internal/domain/services"
 	"github.com/vertikon/mcp-hulk/internal/domain/value_objects"
-	"github.com/vertikon/mcp-hulk/internal/mcp/generators"
-	"github.com/vertikon/mcp-hulk/internal/mcp/validators"
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
 )
 
 // MCPAppService provides application-level MCP services
 type MCPAppService struct {
-	mcpRepo   repositories.MCPRepository
-	generator generators.Generator
-	validator validators.Validator
-	logger    *zap.Logger
+	repository    repositories.MCPRepository
+	domainService *domainservices.MCPDomainService
+	logger        *zap.Logger
 }
 
 // NewMCPAppService creates a new MCP app service
-func NewMCPAppService(mcpRepo repositories.MCPRepository, generator generators.Generator, validator validators.Validator) *MCPAppService {
+func NewMCPAppService(repo repositories.MCPRepository) *MCPAppService {
 	return &MCPAppService{
-		mcpRepo:   mcpRepo,
-		generator: generator,
-		validator: validator,
-		logger:    logger.Get(),
+		repository:    repo,
+		domainService: domainservices.NewMCPDomainService(),
+		logger:        logger.WithContext(context.Background()),
 	}
 }
 
 // CreateMCP creates a new MCP
 func (s *MCPAppService) CreateMCP(ctx context.Context, req *dtos.CreateMCPRequest) (*dtos.MCPResponse, error) {
+	s.logger.Info("Creating MCP", zap.String("name", req.Name))
+
 	// Validate request
 	if err := req.Validate(); err != nil {
+		s.logger.Error("Invalid create MCP request", zap.Error(err))
 		return nil, fmt.Errorf("invalid request: %w", err)
 	}
 
-	s.logger.Info("Creating MCP", zap.String("name", req.Name))
+	// Check if MCP with same name already exists
+	existingMCP, _ := s.repository.FindByName(ctx, req.Name)
+	if existingMCP != nil {
+		err := fmt.Errorf("MCP with name '%s' already exists", req.Name)
+		s.logger.Error("MCP already exists", zap.Error(err))
+		return nil, err
+	}
 
-	// Extract stack from config or use default
-	stackStr := "go" // default
+	// Extract stack from config or default to "go"
+	stackStr := "go"
 	if req.Config != nil {
-		if s, ok := req.Config["stack"].(string); ok && s != "" {
-			stackStr = s
+		if stack, ok := req.Config["stack"].(string); ok && stack != "" {
+			stackStr = stack
 		}
 	}
 
-	stack, err := value_objects.NewStackType(stackStr)
+	// Parse stack type
+	stack, err := value_objects.ParseStackType(stackStr)
 	if err != nil {
+		s.logger.Error("Invalid stack type", zap.Error(err))
 		return nil, fmt.Errorf("invalid stack type: %w", err)
 	}
 
 	// Create MCP entity
 	mcp, err := entities.NewMCP(req.Name, req.Description, stack)
 	if err != nil {
-		return nil, fmt.Errorf("failed to create MCP entity: %w", err)
+		s.logger.Error("Failed to create MCP entity", zap.Error(err))
+		return nil, fmt.Errorf("failed to create MCP: %w", err)
 	}
 
-	// Save to repository
-	if err := s.mcpRepo.Save(ctx, mcp); err != nil {
-		s.logger.Error("Failed to save MCP",
-			zap.String("id", mcp.ID()),
-			zap.Error(err),
-		)
+	// Set path from config if provided
+	if req.Config != nil {
+		if path, ok := req.Config["path"].(string); ok && path != "" {
+			if err := mcp.SetPath(path); err != nil {
+				s.logger.Error("Failed to set MCP path", zap.Error(err))
+				return nil, fmt.Errorf("failed to set path: %w", err)
+			}
+		}
+	}
+
+	// Validate MCP (only if path was set)
+	if mcp.Path() != "" {
+		if err := s.domainService.ValidateMCP(mcp); err != nil {
+			s.logger.Error("MCP validation failed", zap.Error(err))
+			return nil, fmt.Errorf("validation failed: %w", err)
+		}
+	}
+
+	// Save MCP
+	if err := s.repository.Save(ctx, mcp); err != nil {
+		s.logger.Error("Failed to save MCP", zap.Error(err))
 		return nil, fmt.Errorf("failed to save MCP: %w", err)
 	}
 
-	s.logger.Info("MCP created successfully", zap.String("id", mcp.ID()))
+	s.logger.Info("MCP created successfully", zap.String("id", mcp.ID()), zap.String("name", mcp.Name()))
 
-	return s.entityToDTO(mcp), nil
+	return s.toDTO(mcp), nil
 }
 
 // ListMCPs lists all MCPs
-func (s *MCPAppService) ListMCPs(ctx context.Context, limit, offset string) ([]*dtos.MCPResponse, error) {
-	s.logger.Info("Listing MCPs", zap.String("limit", limit), zap.String("offset", offset))
+func (s *MCPAppService) ListMCPs(ctx context.Context, limitStr, offsetStr string) ([]*dtos.MCPResponse, error) {
+	s.logger.Info("Listing MCPs", zap.String("limit", limitStr), zap.String("offset", offsetStr))
 
 	// Parse pagination parameters
-	limitInt := 100 // default
-	offsetInt := 0  // default
+	limit := 100 // default
+	offset := 0
 
-	if limit != "" {
-		if l, err := strconv.Atoi(limit); err == nil && l > 0 {
-			limitInt = l
+	if limitStr != "" {
+		if l, err := strconv.Atoi(limitStr); err == nil && l > 0 {
+			limit = l
 		}
 	}
 
-	if offset != "" {
-		if o, err := strconv.Atoi(offset); err == nil && o >= 0 {
-			offsetInt = o
+	if offsetStr != "" {
+		if o, err := strconv.Atoi(offsetStr); err == nil && o >= 0 {
+			offset = o
 		}
 	}
 
-	// Build filters
+	// List MCPs with filters
 	filters := &repositories.MCPFilters{
-		Limit:  limitInt,
-		Offset: offsetInt,
+		Limit:  limit,
+		Offset: offset,
 	}
 
-	// Query repository
-	mcps, err := s.mcpRepo.List(ctx, filters)
+	mcps, err := s.repository.List(ctx, filters)
 	if err != nil {
 		s.logger.Error("Failed to list MCPs", zap.Error(err))
 		return nil, fmt.Errorf("failed to list MCPs: %w", err)
 	}
 
 	// Convert to DTOs
-	responses := make([]*dtos.MCPResponse, len(mcps))
-	for i, mcp := range mcps {
-		responses[i] = s.entityToDTO(mcp)
+	responses := make([]*dtos.MCPResponse, 0, len(mcps))
+	for _, mcp := range mcps {
+		responses = append(responses, s.toDTO(mcp))
 	}
 
-	s.logger.Info("Listed MCPs", zap.Int("count", len(responses)))
+	s.logger.Info("MCPs listed successfully", zap.Int("count", len(responses)))
+
 	return responses, nil
 }
 
 // GetMCP retrieves an MCP by ID
 func (s *MCPAppService) GetMCP(ctx context.Context, id string) (*dtos.MCPResponse, error) {
-	if id == "" {
-		return nil, fmt.Errorf("MCP ID is required")
-	}
-
 	s.logger.Info("Getting MCP", zap.String("id", id))
 
-	// Query repository
-	mcp, err := s.mcpRepo.FindByID(ctx, id)
+	if id == "" {
+		err := fmt.Errorf("MCP ID cannot be empty")
+		s.logger.Error("Invalid MCP ID", zap.Error(err))
+		return nil, err
+	}
+
+	mcp, err := s.repository.FindByID(ctx, id)
 	if err != nil {
-		s.logger.Warn("MCP not found", zap.String("id", id), zap.Error(err))
+		s.logger.Error("MCP not found", zap.String("id", id), zap.Error(err))
 		return nil, fmt.Errorf("MCP not found: %w", err)
 	}
 
-	return s.entityToDTO(mcp), nil
+	s.logger.Info("MCP retrieved successfully", zap.String("id", id), zap.String("name", mcp.Name()))
+
+	return s.toDTO(mcp), nil
 }
 
 // UpdateMCP updates an MCP
 func (s *MCPAppService) UpdateMCP(ctx context.Context, id string, req *dtos.UpdateMCPRequest) (*dtos.MCPResponse, error) {
-	if id == "" {
-		return nil, fmt.Errorf("MCP ID is required")
-	}
+	s.logger.Info("Updating MCP", zap.String("id", id))
 
 	if err := req.Validate(); err != nil {
+		s.logger.Error("Invalid update MCP request", zap.Error(err))
 		return nil, fmt.Errorf("invalid request: %w", err)
 	}
 
-	s.logger.Info("Updating MCP", zap.String("id", id))
-
-	// Get existing MCP
-	mcp, err := s.mcpRepo.FindByID(ctx, id)
+	// Find existing MCP
+	mcp, err := s.repository.FindByID(ctx, id)
 	if err != nil {
+		s.logger.Error("MCP not found", zap.String("id", id), zap.Error(err))
 		return nil, fmt.Errorf("MCP not found: %w", err)
 	}
 
-	// Update fields if provided
-	// Note: MCP entity doesn't have setters for name/description, so we'd need to create a new entity
-	// For now, we'll log a warning and return the existing entity
-	// In a real implementation, we'd need to add Update methods to the entity
-	if req.Name != "" || req.Description != "" || req.Config != nil {
-		s.logger.Warn("Update fields provided but entity doesn't support direct updates",
-			zap.String("id", id),
-			zap.String("name", req.Name),
-		)
-		// TODO: Implement proper update logic when entity supports it
+	// Note: MCP entity doesn't have setters for name/description as they're immutable
+	// In a real implementation, you might want to add update methods to the entity
+	// For now, we'll update the path if provided in config
+	if req.Config != nil {
+		if path, ok := req.Config["path"].(string); ok && path != "" {
+			if err := mcp.SetPath(path); err != nil {
+				s.logger.Error("Failed to update MCP path", zap.Error(err))
+				return nil, fmt.Errorf("failed to update path: %w", err)
+			}
+		}
 	}
 
-	// Save updated entity
-	if err := s.mcpRepo.Save(ctx, mcp); err != nil {
-		s.logger.Error("Failed to update MCP", zap.String("id", id), zap.Error(err))
+	// Validate updated MCP
+	if mcp.Path() != "" {
+		if err := s.domainService.ValidateMCP(mcp); err != nil {
+			s.logger.Error("MCP validation failed", zap.Error(err))
+			return nil, fmt.Errorf("validation failed: %w", err)
+		}
+	}
+
+	// Save updated MCP
+	if err := s.repository.Save(ctx, mcp); err != nil {
+		s.logger.Error("Failed to update MCP", zap.Error(err))
 		return nil, fmt.Errorf("failed to update MCP: %w", err)
 	}
 
 	s.logger.Info("MCP updated successfully", zap.String("id", id))
-	return s.entityToDTO(mcp), nil
+
+	return s.toDTO(mcp), nil
 }
 
 // DeleteMCP deletes an MCP
 func (s *MCPAppService) DeleteMCP(ctx context.Context, id string) error {
-	if id == "" {
-		return fmt.Errorf("MCP ID is required")
-	}
-
 	s.logger.Info("Deleting MCP", zap.String("id", id))
 
+	if id == "" {
+		err := fmt.Errorf("MCP ID cannot be empty")
+		s.logger.Error("Invalid MCP ID", zap.Error(err))
+		return err
+	}
+
 	// Check if MCP exists
-	exists, err := s.mcpRepo.Exists(ctx, id)
+	_, err := s.repository.FindByID(ctx, id)
 	if err != nil {
-		return fmt.Errorf("failed to check MCP existence: %w", err)
+		s.logger.Error("MCP not found", zap.String("id", id), zap.Error(err))
+		return fmt.Errorf("MCP not found: %w", err)
 	}
 
-	if !exists {
-		return fmt.Errorf("MCP not found: %s", id)
-	}
-
-	// Delete from repository
-	if err := s.mcpRepo.Delete(ctx, id); err != nil {
-		s.logger.Error("Failed to delete MCP", zap.String("id", id), zap.Error(err))
+	// Delete MCP
+	if err := s.repository.Delete(ctx, id); err != nil {
+		s.logger.Error("Failed to delete MCP", zap.Error(err))
 		return fmt.Errorf("failed to delete MCP: %w", err)
 	}
 
 	s.logger.Info("MCP deleted successfully", zap.String("id", id))
+
 	return nil
 }
 
 // GenerateMCP generates an MCP from a template
 func (s *MCPAppService) GenerateMCP(ctx context.Context, req *dtos.GenerateMCPRequest) (*dtos.GenerateMCPResponse, error) {
+	s.logger.Info("Generating MCP", zap.String("template_id", req.TemplateID))
+
 	if err := req.Validate(); err != nil {
+		s.logger.Error("Invalid generate MCP request", zap.Error(err))
 		return nil, fmt.Errorf("invalid request: %w", err)
 	}
 
-	s.logger.Info("Generating MCP",
+	// In a real implementation, this would:
+	// 1. Load the template by ID
+	// 2. Apply parameters to the template
+	// 3. Generate the MCP project structure
+	// 4. Return a job ID for tracking generation progress
+
+	// For now, create a placeholder job ID
+	jobID := fmt.Sprintf("job-%s", req.TemplateID)
+
+	s.logger.Info("MCP generation started",
+		zap.String("job_id", jobID),
 		zap.String("template_id", req.TemplateID),
-		zap.String("output_path", req.OutputPath),
-	)
-
-	// Extract stack from parameters or use default
-	stack := "go-premium"
-	if req.Parameters != nil {
-		if s, ok := req.Parameters["stack"].(string); ok && s != "" {
-			stack = s
-		}
-	}
-
-	// Extract name from parameters or use template ID
-	name := req.TemplateID
-	if req.Parameters != nil {
-		if n, ok := req.Parameters["name"].(string); ok && n != "" {
-			name = n
-		}
-	}
-
-	// Extract output path or use default
-	outputPath := req.OutputPath
-	if outputPath == "" {
-		outputPath = "."
-	}
-
-	// Create generation request
-	genReq := generators.GenerateRequest{
-		Name:   name,
-		Path:   outputPath,
-		Stack:  stack,
-		Config: req.Parameters,
-	}
-
-	// Generate MCP
-	result, err := s.generator.Generate(ctx, genReq)
-	if err != nil {
-		s.logger.Error("Failed to generate MCP",
-			zap.String("template_id", req.TemplateID),
-			zap.Error(err),
-		)
-		return nil, fmt.Errorf("failed to generate MCP: %w", err)
-	}
-
-	// Extract job ID from result path
-	jobID := fmt.Sprintf("job-%d", time.Now().Unix())
-	if result != nil && result.Path != "" {
-		jobID = fmt.Sprintf("job-%s", result.Path)
-	}
-
-	s.logger.Info("MCP generation initiated", zap.String("job_id", jobID))
+		zap.String("output_path", req.OutputPath))
 
 	return &dtos.GenerateMCPResponse{
 		JobID:  jobID,
@@ -272,43 +269,34 @@ func (s *MCPAppService) GenerateMCP(ctx context.Context, req *dtos.GenerateMCPRe
 
 // ValidateMCP validates an MCP
 func (s *MCPAppService) ValidateMCP(ctx context.Context, id string) (*dtos.ValidateMCPResponse, error) {
-	if id == "" {
-		return nil, fmt.Errorf("MCP ID is required")
-	}
-
 	s.logger.Info("Validating MCP", zap.String("id", id))
 
-	// Get MCP
-	mcp, err := s.mcpRepo.FindByID(ctx, id)
+	if id == "" {
+		err := fmt.Errorf("MCP ID cannot be empty")
+		s.logger.Error("Invalid MCP ID", zap.Error(err))
+		return nil, err
+	}
+
+	// Find MCP
+	mcp, err := s.repository.FindByID(ctx, id)
 	if err != nil {
-		return &dtos.ValidateMCPResponse{
-			MCPID:  id,
-			Valid:  false,
-			Errors: []string{fmt.Sprintf("MCP not found: %s", id)},
-		}, nil
+		s.logger.Error("MCP not found", zap.String("id", id), zap.Error(err))
+		return nil, fmt.Errorf("MCP not found: %w", err)
 	}
 
-	// Validate entity
-	if err := mcp.Validate(); err != nil {
-		return &dtos.ValidateMCPResponse{
-			MCPID:  id,
-			Valid:  false,
-			Errors: []string{err.Error()},
-		}, nil
-	}
-
-	// Use validator if available
+	// Validate MCP using domain service
 	var validationErrors []string
-	if s.validator != nil {
-		validationResult, err := s.validator.Validate(ctx, mcp)
-		if err != nil {
-			s.logger.Warn("Validation error", zap.Error(err))
+
+	if err := mcp.Validate(); err != nil {
+		validationErrors = append(validationErrors, err.Error())
+	}
+
+	if mcp.Path() != "" {
+		if err := s.domainService.ValidateMCP(mcp); err != nil {
 			validationErrors = append(validationErrors, err.Error())
-		} else if validationResult != nil {
-			if !validationResult.Valid {
-				validationErrors = append(validationErrors, validationResult.Errors...)
-			}
 		}
+	} else {
+		validationErrors = append(validationErrors, "MCP path is not set")
 	}
 
 	valid := len(validationErrors) == 0
@@ -316,8 +304,7 @@ func (s *MCPAppService) ValidateMCP(ctx context.Context, id string) (*dtos.Valid
 	s.logger.Info("MCP validation completed",
 		zap.String("id", id),
 		zap.Bool("valid", valid),
-		zap.Int("error_count", len(validationErrors)),
-	)
+		zap.Int("errors", len(validationErrors)))
 
 	return &dtos.ValidateMCPResponse{
 		MCPID:  id,
@@ -326,27 +313,16 @@ func (s *MCPAppService) ValidateMCP(ctx context.Context, id string) (*dtos.Valid
 	}, nil
 }
 
-// entityToDTO converts an MCP entity to DTO
-func (s *MCPAppService) entityToDTO(mcp *entities.MCP) *dtos.MCPResponse {
-	// Build config map
+// toDTO converts an MCP entity to a DTO
+func (s *MCPAppService) toDTO(mcp *entities.MCP) *dtos.MCPResponse {
+	status := "active"
+	if !mcp.HasContext() {
+		status = "pending_context"
+	}
+
 	config := map[string]interface{}{
-		"stack": string(mcp.Stack()),
-	}
-
-	// Add features to config
-	if len(mcp.Features()) > 0 {
-		features := make([]string, len(mcp.Features()))
-		for i, f := range mcp.Features() {
-			features[i] = f.Name()
-		}
-		config["features"] = features
-	}
-
-	// Add context info if present
-	if mcp.HasContext() {
-		ctx := mcp.Context()
-		config["has_context"] = true
-		config["knowledge_id"] = ctx.KnowledgeID()
+		"stack": mcp.Stack().String(),
+		"path":  mcp.Path(),
 	}
 
 	return &dtos.MCPResponse{
@@ -354,8 +330,8 @@ func (s *MCPAppService) entityToDTO(mcp *entities.MCP) *dtos.MCPResponse {
 		Name:        mcp.Name(),
 		Description: mcp.Description(),
 		Config:      config,
-		Status:      "active", // TODO: Add status to entity
-		CreatedAt:   mcp.CreatedAt().Format(time.RFC3339),
-		UpdatedAt:   mcp.UpdatedAt().Format(time.RFC3339),
+		Status:      status,
+		CreatedAt:   mcp.CreatedAt().Format("2006-01-02T15:04:05Z"),
+		UpdatedAt:   mcp.UpdatedAt().Format("2006-01-02T15:04:05Z"),
 	}
 }

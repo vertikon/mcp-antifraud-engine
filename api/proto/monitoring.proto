@@ -1,0 +1,109 @@
+syntax = "proto3";
+
+package monitoring.v1;
+
+option go_package = "github.com/vertikon/mcp-hulk/api/generated/go/monitoring/v1;monitoringv1";
+
+// MonitoringService provides monitoring and health check operations
+service MonitoringService {
+  // GetMetrics retrieves system metrics
+  rpc GetMetrics(GetMetricsRequest) returns (GetMetricsResponse);
+
+  // GetHealth checks system health
+  rpc GetHealth(GetHealthRequest) returns (GetHealthResponse);
+
+  // GetStatus gets system status
+  rpc GetStatus(GetStatusRequest) returns (GetStatusResponse);
+}
+
+// GetMetricsRequest represents a request to get metrics
+message GetMetricsRequest {
+  // Empty for now, could add filters later
+}
+
+// GetMetricsResponse represents system metrics
+message GetMetricsResponse {
+  string timestamp = 1;
+  SystemMetrics system = 2;
+  MemoryMetrics memory = 3;
+  GCMetrics gc = 4;
+  map<string, string> application = 5;
+}
+
+// SystemMetrics represents system-level metrics
+message SystemMetrics {
+  int32 goroutines = 1;
+  int32 cpu_cores = 2;
+}
+
+// MemoryMetrics represents memory metrics
+message MemoryMetrics {
+  uint64 alloc_bytes = 1;
+  double alloc_mb = 2;
+  uint64 total_alloc_bytes = 3;
+  double total_alloc_mb = 4;
+  uint64 sys_bytes = 5;
+  double sys_mb = 6;
+  uint32 num_gc = 7;
+  uint64 heap_alloc_bytes = 8;
+  double heap_alloc_mb = 9;
+  uint64 heap_objects = 10;
+}
+
+// GCMetrics represents garbage collection metrics
+message GCMetrics {
+  uint32 num_gc = 1;
+  uint64 pause_total_ns = 2;
+  double pause_total_ms = 3;
+}
+
+// GetHealthRequest represents a request to check health
+message GetHealthRequest {
+  // Empty for now
+}
+
+// GetHealthResponse represents health status
+message GetHealthResponse {
+  string status = 1;
+  string timestamp = 2;
+  string uptime = 3;
+  ComponentsHealth components = 4;
+  string last_update = 5;
+  map<string, ComponentDetail> component_details = 6;
+}
+
+// ComponentsHealth represents health of all components
+message ComponentsHealth {
+  int32 total = 1;
+  int32 healthy = 2;
+  int32 degraded = 3;
+  int32 unhealthy = 4;
+}
+
+// ComponentDetail represents detail of a single component
+message ComponentDetail {
+  string status = 1;
+  string last_check = 2;
+}
+
+// GetStatusRequest represents a request to get status
+message GetStatusRequest {
+  // Empty for now
+}
+
+// GetStatusResponse represents system status
+message GetStatusResponse {
+  string status = 1;
+  string timestamp = 2;
+  string uptime = 3;
+  string version = 4;
+  SystemInfo system = 5;
+  string health = 6;
+}
+
+// SystemInfo represents system information
+message SystemInfo {
+  int32 goroutines = 1;
+  int32 cpu_cores = 2;
+  string go_version = 3;
+}

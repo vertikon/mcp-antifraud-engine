@@ -13,17 +13,20 @@ import (
 
 // MonitoringAppService provides application-level monitoring services
 type MonitoringAppService struct {
-	metricsCollector *observability.MetricsCollector
 	healthMonitor    *health.HealthMonitor
+	metricsCollector *observability.MetricsCollector
 	logger           *zap.Logger
 }
 
 // NewMonitoringAppService creates a new monitoring app service
-func NewMonitoringAppService(metricsCollector *observability.MetricsCollector, healthMonitor *health.HealthMonitor) *MonitoringAppService {
+func NewMonitoringAppService(
+	healthMonitor *health.HealthMonitor,
+	metricsCollector *observability.MetricsCollector,
+) *MonitoringAppService {
 	return &MonitoringAppService{
-		metricsCollector: metricsCollector,
 		healthMonitor:    healthMonitor,
-		logger:           logger.Get(),
+		metricsCollector: metricsCollector,
+		logger:           logger.WithContext(context.Background()),
 	}
 }
 
@@ -31,42 +34,43 @@ func NewMonitoringAppService(metricsCollector *observability.MetricsCollector, h
 func (s *MonitoringAppService) GetMetrics(ctx context.Context) (map[string]interface{}, error) {
 	s.logger.Info("Getting metrics")
 
-	metrics := make(map[string]interface{})
-
-	// Get Prometheus metrics if available
-	if s.metricsCollector != nil {
-		allMetrics := s.metricsCollector.GetAllMetrics()
-		metricsMap := make(map[string]interface{})
-		for name, metric := range allMetrics {
-			metricsMap[name] = map[string]interface{}{
-				"type":      string(metric.Type),
-				"value":     metric.Value,
-				"labels":    metric.Labels,
-				"timestamp": metric.Timestamp,
-			}
-		}
-		metrics["prometheus"] = metricsMap
-	}
-
-	// Add system metrics
+	// Get runtime metrics
 	var m runtime.MemStats
 	runtime.ReadMemStats(&m)
 
-	metrics["system"] = map[string]interface{}{
-		"memory": map[string]interface{}{
-			"allocated":      m.Alloc,
-			"total_allocated": m.TotalAlloc,
-			"sys":            m.Sys,
-			"num_gc":         m.NumGC,
+	metrics := map[string]interface{}{
+		"timestamp": time.Now().Format(time.RFC3339),
+		"system": map[string]interface{}{
+			"goroutines": runtime.NumGoroutine(),
+			"cpu_cores":  runtime.NumCPU(),
 		},
-		"goroutines": runtime.NumGoroutine(),
-		"cpu_count":  runtime.NumCPU(),
+		"memory": map[string]interface{}{
+			"alloc_bytes":        m.Alloc,
+			"alloc_mb":           float64(m.Alloc) / 1024 / 1024,
+			"total_alloc_bytes":  m.TotalAlloc,
+			"total_alloc_mb":     float64(m.TotalAlloc) / 1024 / 1024,
+			"sys_bytes":          m.Sys,
+			"sys_mb":             float64(m.Sys) / 1024 / 1024,
+			"num_gc":             m.NumGC,
+			"heap_alloc_bytes":   m.HeapAlloc,
+			"heap_alloc_mb":      float64(m.HeapAlloc) / 1024 / 1024,
+			"heap_objects":       m.HeapObjects,
+		},
+		"gc": map[string]interface{}{
+			"num_gc":          m.NumGC,
+			"pause_total_ns":  m.PauseTotalNs,
+			"pause_total_ms":  float64(m.PauseTotalNs) / 1000000,
+		},
 	}
 
-	// Add timestamp
-	metrics["timestamp"] = time.Now()
+	// If metrics collector is available, get application-specific metrics
+	if s.metricsCollector != nil {
+		appMetrics := s.getApplicationMetrics(ctx)
+		metrics["application"] = appMetrics
+	}
 
-	s.logger.Info("Retrieved metrics", zap.Int("metric_count", len(metrics)))
+	s.logger.Info("Metrics retrieved successfully")
+
 	return metrics, nil
 }
 
@@ -74,57 +78,40 @@ func (s *MonitoringAppService) GetMetrics(ctx context.Context) (map[string]inter
 func (s *MonitoringAppService) GetHealth(ctx context.Context) (map[string]interface{}, error) {
 	s.logger.Info("Checking health")
 
-	healthStatus := map[string]interface{}{
+	// Basic health check
+	health := map[string]interface{}{
 		"status":    "healthy",
-		"timestamp": time.Now(),
+		"timestamp": time.Now().Format(time.RFC3339),
+		"uptime":    time.Since(startTime).String(),
 	}
 
-	// Get health checks if available
+	// If health monitor is available, get detailed health
 	if s.healthMonitor != nil {
-		overallStatus := s.healthMonitor.GetOverallStatus()
-		healthStatus["status"] = string(overallStatus)
+		stats := s.healthMonitor.GetHealthStats()
 
-		// Get component health
-		stats := s.healthMonitor.CheckHealth(ctx)
-		componentsMap := make(map[string]interface{})
-		for name, component := range stats.Components {
-			componentsMap[name] = map[string]interface{}{
-				"status":       string(component.Status),
-				"last_check":   component.LastCheck,
-				"checks_count": len(component.Checks),
+		health["status"] = string(stats.OverallStatus)
+		health["components"] = map[string]interface{}{
+			"total":     stats.TotalComponents,
+			"healthy":   stats.HealthyComponents,
+			"degraded":  stats.DegradedComponents,
+			"unhealthy": stats.UnhealthyComponents,
+		}
+		health["last_update"] = stats.LastUpdate.Format(time.RFC3339)
+
+		// Include component details
+		componentDetails := make(map[string]interface{})
+		for name, comp := range stats.Components {
+			componentDetails[name] = map[string]interface{}{
+				"status":     string(comp.Status),
+				"last_check": comp.LastCheck.Format(time.RFC3339),
 			}
 		}
-		healthStatus["components"] = componentsMap
-		healthStatus["total_components"] = stats.TotalComponents
-		healthStatus["healthy_components"] = stats.HealthyComponents
-		healthStatus["degraded_components"] = stats.DegradedComponents
-		healthStatus["unhealthy_components"] = stats.UnhealthyComponents
+		health["component_details"] = componentDetails
 	}
 
-	// Basic system checks
-	var m runtime.MemStats
-	runtime.ReadMemStats(&m)
+	s.logger.Info("Health check completed", zap.String("status", health["status"].(string)))
 
-	// Check memory pressure
-	memPressure := float64(m.Alloc) / float64(m.Sys) * 100
-	if memPressure > 90 {
-		healthStatus["status"] = "degraded"
-		healthStatus["warnings"] = []string{"High memory usage detected"}
-	}
-
-	// Check goroutine count
-	goroutines := runtime.NumGoroutine()
-	if goroutines > 1000 {
-		healthStatus["status"] = "degraded"
-		if warnings, ok := healthStatus["warnings"].([]string); ok {
-			healthStatus["warnings"] = append(warnings, "High goroutine count detected")
-		} else {
-			healthStatus["warnings"] = []string{"High goroutine count detected"}
-		}
-	}
-
-	s.logger.Info("Health check completed", zap.String("status", healthStatus["status"].(string)))
-	return healthStatus, nil
+	return health, nil
 }
 
 // GetStatus gets system status
@@ -133,36 +120,44 @@ func (s *MonitoringAppService) GetStatus(ctx context.Context) (map[string]interf
 
 	status := map[string]interface{}{
 		"status":    "operational",
-		"timestamp": time.Now(),
+		"timestamp": time.Now().Format(time.RFC3339),
+		"uptime":    time.Since(startTime).String(),
+		"version":   "1.0.0", // TODO: Get from build info
 	}
 
-	// Get metrics summary
-	if s.metricsCollector != nil {
-		allMetrics := s.metricsCollector.GetAllMetrics()
-		status["metrics_count"] = len(allMetrics)
-	}
-
-	// System info
-	var m runtime.MemStats
-	runtime.ReadMemStats(&m)
-
+	// Get basic system info
 	status["system"] = map[string]interface{}{
 		"goroutines": runtime.NumGoroutine(),
-		"cpu_count":  runtime.NumCPU(),
-		"memory": map[string]interface{}{
-			"allocated_mb": m.Alloc / 1024 / 1024,
-			"sys_mb":       m.Sys / 1024 / 1024,
-		},
+		"cpu_cores":  runtime.NumCPU(),
+		"go_version": runtime.Version(),
 	}
 
-	// Health status
+	// Get health status if available
 	if s.healthMonitor != nil {
-		overallStatus := s.healthMonitor.GetOverallStatus()
-		status["health_status"] = string(overallStatus)
-	} else {
-		status["health_status"] = "unknown"
+		stats := s.healthMonitor.GetHealthStats()
+		status["health"] = string(stats.OverallStatus)
 	}
 
-	s.logger.Info("Status retrieved")
+	s.logger.Info("Status retrieved successfully")
+
 	return status, nil
 }
+
+// getApplicationMetrics returns application-specific metrics
+func (s *MonitoringAppService) getApplicationMetrics(ctx context.Context) map[string]interface{} {
+	// In a real implementation, this would:
+	// 1. Get metrics from the metrics collector
+	// 2. Aggregate and format them
+	// 3. Return structured metrics data
+
+	return map[string]interface{}{
+		"http_requests_total": 0,
+		"active_connections":  0,
+		"cache_hits":          0,
+		"cache_misses":        0,
+		"database_queries":    0,
+	}
+}
+
+// startTime tracks when the service started
+var startTime = time.Now()

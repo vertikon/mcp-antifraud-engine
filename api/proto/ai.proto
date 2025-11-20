@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package ai.v1;
+
+option go_package = "github.com/vertikon/mcp-hulk/api/generated/go/ai/v1;aiv1";
+
+// AIService provides AI operations like chat, generation, and embeddings
+service AIService {
+  // Chat performs a chat completion
+  rpc Chat(ChatRequest) returns (ChatResponse);
+
+  // Generate performs text generation
+  rpc Generate(GenerateRequest) returns (GenerateResponse);
+
+  // Embed generates embeddings
+  rpc Embed(EmbedRequest) returns (EmbedResponse);
+
+  // ListModels lists available AI models
+  rpc ListModels(ListModelsRequest) returns (ListModelsResponse);
+}
+
+// ChatRequest represents a chat request
+message ChatRequest {
+  string message = 1;
+  repeated string context = 2;
+  string model = 3;
+  double temperature = 4;
+  map<string, string> metadata = 5;
+}
+
+// ChatResponse represents a chat response
+message ChatResponse {
+  string response = 1;
+  string model = 2;
+  int32 tokens = 3;
+  map<string, string> metadata = 4;
+}
+
+// GenerateRequest represents a generation request
+message GenerateRequest {
+  string prompt = 1;
+  string model = 2;
+  double temperature = 3;
+  int32 max_tokens = 4;
+  map<string, string> metadata = 5;
+}
+
+// GenerateResponse represents a generation response
+message GenerateResponse {
+  string content = 1;
+  string model = 2;
+  int32 tokens = 3;
+  map<string, string> metadata = 4;
+}
+
+// EmbedRequest represents an embedding request
+message EmbedRequest {
+  string text = 1;
+  string model = 2;
+  map<string, string> metadata = 3;
+}
+
+// EmbedResponse represents an embedding response
+message EmbedResponse {
+  repeated double embedding = 1;
+  string model = 2;
+  map<string, string> metadata = 3;
+}
+
+// ListModelsRequest represents a request to list models
+message ListModelsRequest {
+  // Empty for now, could add filters later
+}
+
+// ListModelsResponse represents a response containing available models
+message ListModelsResponse {
+  repeated string models = 1;
+}

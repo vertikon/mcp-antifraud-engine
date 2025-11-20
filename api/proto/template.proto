@@ -1,0 +1,78 @@
+syntax = "proto3";
+
+package template.v1;
+
+option go_package = "github.com/vertikon/mcp-hulk/api/generated/go/template/v1;templatev1";
+
+// TemplateService provides operations for managing templates
+service TemplateService {
+  // CreateTemplate creates a new template
+  rpc CreateTemplate(CreateTemplateRequest) returns (TemplateResponse);
+
+  // ListTemplates lists all templates
+  rpc ListTemplates(ListTemplatesRequest) returns (ListTemplatesResponse);
+
+  // GetTemplate retrieves a template by ID
+  rpc GetTemplate(GetTemplateRequest) returns (TemplateResponse);
+
+  // UpdateTemplate updates an existing template
+  rpc UpdateTemplate(UpdateTemplateRequest) returns (TemplateResponse);
+
+  // DeleteTemplate deletes a template by ID
+  rpc DeleteTemplate(DeleteTemplateRequest) returns (DeleteTemplateResponse);
+}
+
+// CreateTemplateRequest represents a request to create a template
+message CreateTemplateRequest {
+  string name = 1;
+  string description = 2;
+  string content = 3;
+  map<string, string> metadata = 4;
+}
+
+// ListTemplatesRequest represents a request to list templates
+message ListTemplatesRequest {
+  // Empty for now, could add filters later
+}
+
+// ListTemplatesResponse represents a response containing multiple templates
+message ListTemplatesResponse {
+  repeated TemplateResponse templates = 1;
+  int32 total = 2;
+}
+
+// GetTemplateRequest represents a request to get a template
+message GetTemplateRequest {
+  string id = 1;
+}
+
+// UpdateTemplateRequest represents a request to update a template
+message UpdateTemplateRequest {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string content = 4;
+  map<string, string> metadata = 5;
+}
+
+// DeleteTemplateRequest represents a request to delete a template
+message DeleteTemplateRequest {
+  string id = 1;
+}
+
+// DeleteTemplateResponse represents a response from deleting a template
+message DeleteTemplateResponse {
+  bool success = 1;
+  string message = 2;
+}
+
+// TemplateResponse represents a template
+message TemplateResponse {
+  string id = 1;
+  string name = 2;
+  string description = 3;
+  string content = 4;
+  map<string, string> metadata = 5;
+  string created_at = 6;
+  string updated_at = 7;
+}

@@ -59,4 +59,3 @@ func TestMetricsInterceptor_GetMetrics(t *testing.T) {
 	assert.Contains(t, metrics, "request_duration")
 	assert.Contains(t, metrics, "requests_in_flight")
 }
-

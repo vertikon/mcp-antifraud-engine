@@ -188,4 +188,3 @@ func ToProtoGetStatusResponse(data map[string]interface{}) *monitoringv1.GetStat
 
 	return resp
 }
-

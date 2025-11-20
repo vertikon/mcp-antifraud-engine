@@ -3,10 +3,10 @@ package converters
 import (
 	"testing"
 
-	aiv1 "github.com/vertikon/mcp-hulk/api/generated/go/ai/v1"
-	"github.com/vertikon/mcp-hulk/internal/application/dtos"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	aiv1 "github.com/vertikon/mcp-hulk/api/generated/go/ai/v1"
+	"github.com/vertikon/mcp-hulk/internal/application/dtos"
 )
 
 func TestToDTOChatRequest(t *testing.T) {
@@ -148,4 +148,3 @@ func TestToProtoEmbedResponse(t *testing.T) {
 		})
 	}
 }
-

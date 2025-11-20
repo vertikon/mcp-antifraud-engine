@@ -83,9 +83,12 @@ type PolicyConfig struct {
 
 // PolicyRuleConfig represents a policy rule configuration
 type PolicyRuleConfig struct {
-	Condition string                 `mapstructure:"condition"`
-	Params    map[string]interface{} `mapstructure:"params"`
-	Effect    string                 `mapstructure:"effect"` // allow or deny
+	Resource    string                 `mapstructure:"resource"`
+	Action      string                 `mapstructure:"action"`
+	Description string                 `mapstructure:"description,omitempty"`
+	Condition   string                 `mapstructure:"condition"`
+	Params      map[string]interface{} `mapstructure:"params"`
+	Effect      string                 `mapstructure:"effect"` // allow or deny
 }
 
 // OverrideConfig represents a permission override configuration

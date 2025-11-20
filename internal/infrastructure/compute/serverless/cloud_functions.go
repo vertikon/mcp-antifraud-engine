@@ -3,6 +3,8 @@ package serverless
 
 import (
 	"context"
+
+	cloudserverless "github.com/vertikon/mcp-hulk/internal/infrastructure/cloud/serverless"
 )
 
 // CloudFunctions provides cloud functions operations (GCP/Azure)
@@ -16,3 +18,6 @@ type CloudFunctions interface {
 	// DeleteFunction deletes a cloud function
 	DeleteFunction(ctx context.Context, functionName string) error
 }
+
+// FunctionConfig is an alias to the cloud-level serverless configuration to avoid divergent structs.
+type FunctionConfig = cloudserverless.FunctionConfig

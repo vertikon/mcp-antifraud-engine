@@ -56,8 +56,8 @@ func main() {
 
 	case "config":
 		req := validators.ConfigValidateRequest{
-			Path:       path,
-			StrictMode: strictMode,
+			Path: path,
+			// StrictMode not supported in ConfigValidateRequest
 		}
 		validator := validators.NewConfigValidator()
 		result, err = validator.ValidateConfig(ctx, req)

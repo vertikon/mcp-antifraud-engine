@@ -3,7 +3,6 @@ package protocol
 import (
 	"context"
 	"fmt"
-	"strings"
 
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"

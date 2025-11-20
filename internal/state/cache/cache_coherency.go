@@ -100,6 +100,7 @@ type CoherencyStatus struct {
 // InvalidationStats represents invalidation statistics
 type InvalidationStats struct {
 	TotalInvalidations      int64            `json:"total_invalidations"`
+	TotalUpdates            int64            `json:"total_updates"`
 	InvalidationsByReason   map[string]int64 `json:"invalidations_by_reason"`
 	AverageInvalidationTime time.Duration    `json:"average_invalidation_time"`
 	LastInvalidation        *time.Time       `json:"last_invalidation"`
@@ -109,7 +110,7 @@ type InvalidationStats struct {
 // CoherencyManagerImpl implements CoherencyManager interface
 type CoherencyManagerImpl struct {
 	config               *CoherencyConfig
-	cache                *StateCache
+	cache                StateCache
 	store                interface{} // DistributedStore interface
 	eventStore           interface{} // EventStore interface
 	stats                *InvalidationStats
@@ -122,7 +123,7 @@ type CoherencyManagerImpl struct {
 }
 
 // NewCoherencyManager creates a new cache coherency manager
-func NewCoherencyManager(config *CoherencyConfig, cache *StateCache) *CoherencyManagerImpl {
+func NewCoherencyManager(config *CoherencyConfig, cache StateCache) *CoherencyManagerImpl {
 	if config == nil {
 		config = DefaultCoherencyConfig()
 	}
@@ -159,7 +160,7 @@ func (cm *CoherencyManagerImpl) Invalidate(ctx context.Context, key string, reas
 	cm.mu.Unlock()
 
 	// Delete from cache
-	cm.cache.Delete(key)
+	_ = cm.cache.Delete(ctx, key)
 
 	// Create invalidation event
 	event := &InvalidationEvent{
@@ -339,7 +340,7 @@ func (cm *CoherencyManagerImpl) processInvalidation(event *InvalidationEvent) {
 	cm.mu.Unlock()
 
 	// Process invalidation
-	cm.cache.Delete(event.Key)
+	_ = cm.cache.Delete(cm.ctx, event.Key)
 
 	cm.mu.Lock()
 	delete(cm.pendingInvalidations, event.Key)

@@ -188,6 +188,11 @@ func (hm *HealthMonitor) CheckHealth(ctx context.Context) HealthStats {
 	return stats
 }
 
+// GetHealthStats provides health statistics snapshot without requiring a context from callers.
+func (hm *HealthMonitor) GetHealthStats() HealthStats {
+	return hm.CheckHealth(context.Background())
+}
+
 // GetComponentHealth returns health of a specific component
 func (hm *HealthMonitor) GetComponentHealth(name string) (*ComponentHealth, bool) {
 	hm.mu.RLock()

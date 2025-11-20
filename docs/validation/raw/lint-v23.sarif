@@ -1,0 +1,197 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "examples/grpc_client/main.go"
+                },
+                "region": {
+                  "startColumn": 2,
+                  "startLine": 32
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "fmt.Println arg list ends with redundant newline"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/ai/knowledge/indexer_test.go"
+                },
+                "region": {
+                  "startColumn": 60,
+                  "startLine": 68
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "not enough arguments in call to NewIndexer"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/core/transformer/transformer_test.go"
+                },
+                "region": {
+                  "startColumn": 4,
+                  "startLine": 24
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unknown field Intermediate in struct literal of type FeedForwardConfig"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/domain/value_objects/validation_rule.go"
+                },
+                "region": {
+                  "startColumn": 22,
+                  "startLine": 69
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "non-constant format string in call to fmt.Errorf"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/mcp/protocol/server_test.go"
+                },
+                "region": {
+                  "startColumn": 2,
+                  "startLine": 5
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"encoding/json\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/security/encryption/encryption_manager_test.go"
+                },
+                "region": {
+                  "startColumn": 14,
+                  "startLine": 115
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "undefined: Manager"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/services/ai_app_service_test.go"
+                },
+                "region": {
+                  "startColumn": 31,
+                  "startLine": 102
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use client (variable of type *MockLLMClient) as *core.LLMInterface value in argument to NewAIAppService"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/state/cache/state_cache_test.go"
+                },
+                "region": {
+                  "startColumn": 6,
+                  "startLine": 127
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "assignment mismatch: 1 variable but cache.Get returns 2 values"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/state/store/conflict_resolver_test.go"
+                },
+                "region": {
+                  "startColumn": 14,
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "invalid operation: stats == nil (mismatched types ConflictStats and untyped nil)"
+          },
+          "ruleId": "govet"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/vertikon/mcp-validator",
+          "name": "MCP Validator V9.1",
+          "version": "9.4"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

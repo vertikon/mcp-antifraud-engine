@@ -76,9 +76,13 @@ func NewGLMTransformer(config GLMConfig) *GLMTransformer {
 	)
 
 	transformer := &GLMTransformer{
-		config:      config,
-		layers:      make([]*TransformerLayer, config.NumLayers),
-		embeddings:  NewEmbeddingLayer(config.VocabSize, config.HiddenSize),
+		config: config,
+		layers: make([]*TransformerLayer, config.NumLayers),
+		embeddings: NewEmbeddingLayer(EmbeddingConfig{
+			VocabSize:     config.VocabSize,
+			HiddenSize:    config.HiddenSize,
+			EmbeddingType: EmbeddingTypeToken,
+		}),
 		posEncoding: NewPositionalEncoding(config.MaxSeqLen, config.HiddenSize),
 		layernorm:   NewLayerNorm(config.HiddenSize, config.LayerNormEps),
 	}
@@ -93,9 +97,22 @@ func NewGLMTransformer(config GLMConfig) *GLMTransformer {
 
 // NewTransformerLayer creates a new transformer layer
 func NewTransformerLayer(config GLMConfig) *TransformerLayer {
+	attentionConfig := config.Attention
+	if attentionConfig.NumHeads == 0 {
+		attentionConfig.NumHeads = config.NumHeads
+	}
+	if attentionConfig.HeadDim == 0 {
+		attentionConfig.HeadDim = config.HiddenSize / config.NumHeads
+	}
+
+	ffConfig := config.FeedForward
+	if ffConfig.HiddenSize == 0 {
+		ffConfig.HiddenSize = config.HiddenSize
+	}
+
 	return &TransformerLayer{
-		attention:   NewMultiHeadAttention(config.Attention, config.HiddenSize),
-		feedForward: NewFeedForwardNetwork(config.FeedForward, config.HiddenSize),
+		attention:   NewMultiHeadAttention(attentionConfig, AttentionTypeMultiHead),
+		feedForward: NewFeedForwardNetwork(ffConfig),
 		layernorm1:  NewLayerNorm(config.HiddenSize, config.LayerNormEps),
 		layernorm2:  NewLayerNorm(config.HiddenSize, config.LayerNormEps),
 		dropout:     config.Dropout,
@@ -145,9 +162,13 @@ func (t *GLMTransformer) Forward(ctx context.Context, input *Tensor) (*Tensor, e
 	defer t.mu.RUnlock()
 
 	// Embedding lookup
-	hidden := t.embeddings.Forward(ctx, input)
+	var err error
+	hidden, err := t.embeddings.Forward(ctx, input)
+	if err != nil {
+		return nil, fmt.Errorf("embedding forward failed: %w", err)
+	}
 	if hidden == nil {
-		return nil, fmt.Errorf("embedding forward failed")
+		return nil, fmt.Errorf("embedding forward returned nil")
 	}
 
 	// Add positional encoding
@@ -201,14 +222,17 @@ func (l *TransformerLayer) Forward(ctx context.Context, input *Tensor) (*Tensor,
 	}
 
 	// Self-attention with residual connection
-	attnOutput, err := l.attention.Forward(ctx, input, input, input, nil)
+	attnResult, err := l.attention.Forward(ctx, input, input, input, nil)
 	if err != nil {
 		return nil, fmt.Errorf("attention forward failed: %w", err)
 	}
 
 	// Add residual connection and layer norm
-	hidden := l.add(input, attnOutput)
+	hidden := l.add(input, attnResult.Output)
 	hidden = l.layernorm1.Forward(ctx, hidden)
+	if hidden == nil {
+		return nil, fmt.Errorf("layer normalization failed")
+	}
 
 	// Feed-forward network with residual connection
 	ffOutput, err := l.feedForward.Forward(ctx, hidden)
@@ -219,6 +243,9 @@ func (l *TransformerLayer) Forward(ctx context.Context, input *Tensor) (*Tensor,
 	// Add residual connection and final layer norm
 	hidden = l.add(hidden, ffOutput)
 	hidden = l.layernorm2.Forward(ctx, hidden)
+	if hidden == nil {
+		return nil, fmt.Errorf("layer normalization failed")
+	}
 
 	return hidden, nil
 }
@@ -242,7 +269,7 @@ func (l *TransformerLayer) add(a, b *Tensor) *Tensor {
 func (ln *LayerNorm) Forward(ctx context.Context, input *Tensor) *Tensor {
 	select {
 	case <-ctx.Done():
-		return nil, ctx.Err()
+		return nil
 	default:
 	}
 

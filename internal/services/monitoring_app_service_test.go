@@ -78,4 +78,3 @@ func TestMonitoringAppService_GetStatus(t *testing.T) {
 	assert.Contains(t, result, "timestamp")
 	assert.Contains(t, result, "system")
 }
-

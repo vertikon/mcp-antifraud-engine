@@ -204,4 +204,3 @@ func TestMCPServerWithMetadata(t *testing.T) {
 
 	grpcServer.Stop()
 }
-

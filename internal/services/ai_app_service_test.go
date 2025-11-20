@@ -236,4 +236,3 @@ func TestAIAppService_ListModels(t *testing.T) {
 	assert.NotNil(t, models)
 	assert.Greater(t, len(models), 0)
 }
-

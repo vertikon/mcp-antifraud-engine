@@ -4,7 +4,6 @@ package transformer
 import (
 	"context"
 	"fmt"
-	"math"
 	"sync"
 	"time"
 
@@ -107,14 +106,14 @@ func (e *EmbeddingLayer) Forward(ctx context.Context, input *Tensor) (*Tensor, e
 
 	switch e.config.EmbeddingType {
 	case EmbeddingTypeToken:
-		return e.tokenEmbedding(input)
+		return e.tokenEmbedding(ctx, input)
 	default:
-		return e.tokenEmbedding(input)
+		return e.tokenEmbedding(ctx, input)
 	}
 }
 
 // tokenEmbedding performs standard token embedding lookup
-func (e *EmbeddingLayer) tokenEmbedding(input *Tensor) (*Tensor, error) {
+func (e *EmbeddingLayer) tokenEmbedding(ctx context.Context, input *Tensor) (*Tensor, error) {
 	// Simplified embedding lookup
 	// In practice, this would use efficient indexing operations
 
@@ -133,7 +132,11 @@ func (e *EmbeddingLayer) tokenEmbedding(input *Tensor) (*Tensor, error) {
 
 	// Apply layer normalization if configured
 	if e.norm != nil {
-		return e.norm.Forward(output)
+		normOutput := e.norm.Forward(ctx, output)
+		if normOutput == nil {
+			return nil, fmt.Errorf("layer normalization failed")
+		}
+		return normOutput, nil
 	}
 
 	return output, nil

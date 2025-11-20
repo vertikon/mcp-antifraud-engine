@@ -4,6 +4,7 @@ package crush
 import (
 	"context"
 	"fmt"
+	"runtime"
 	"sync"
 	"sync/atomic"
 	"time"
@@ -152,10 +153,10 @@ type PrefetchConfig struct {
 type PrefetchPolicy string
 
 const (
-	PolicyLRU        PrefetchPolicy = "lru"
-	PolicyPredictive PrefetchPolicy = "predictive"
-	PolicyProactive  PrefetchPolicy = "proactive"
-	PolicyLazy       PrefetchPolicy = "lazy"
+	PrefetchPolicyLRU        PrefetchPolicy = "lru"
+	PrefetchPolicyPredictive PrefetchPolicy = "predictive"
+	PrefetchPolicyProactive  PrefetchPolicy = "proactive"
+	PrefetchPolicyLazy       PrefetchPolicy = "lazy"
 )
 
 // PrefetchStats tracks prefetch performance
@@ -202,7 +203,7 @@ type BatchProcessorStats struct {
 	FailedBatches       int64         `json:"failed_batches"`
 	AvgBatchSize        float64       `json:"avg_batch_size"`
 	AvgProcessingTime   time.Duration `json:"avg_processing_time"`
-	TotalProcessingTime time.Duration `json:"total_processing_time"`
+	TotalProcessingTime int64         `json:"total_processing_time"` // nanoseconds as int64 for atomic operations
 	Throughput          float64       `json:"throughput"`
 	QueueUtilization    float64       `json:"queue_utilization"`
 	LastUpdated         time.Time     `json:"last_updated"`
@@ -258,7 +259,7 @@ func NewBatchProcessor(config BatchProcessorConfig) *BatchProcessor {
 			Enabled:        true,
 			PrefetchSize:   config.MaxBatchSize,
 			CacheSize:      100,
-			PrefetchPolicy: PolicyPredictive,
+			PrefetchPolicy: PrefetchPolicyPredictive,
 		})
 	}
 
@@ -424,7 +425,7 @@ func (bp *BatchProcessor) checkBatchTimeouts() {
 	defer bp.mu.Unlock()
 
 	now := time.Now()
-	for id, batch := range bp.batches {
+	for _, batch := range bp.batches {
 		if now.Sub(batch.CreatedAt) >= batch.Timeout && len(batch.Items) > 0 {
 			bp.submitBatch(batch)
 		}
@@ -557,7 +558,7 @@ func (bp *BatchProcessor) updateStats(batch *Batch, result *BatchResult) {
 	atomic.AddInt64(&bp.stats.TotalBatches, 1)
 	atomic.AddInt64(&bp.stats.TotalItems, int64(batch.Size))
 	atomic.AddInt64(&bp.stats.CompletedBatches, 1)
-	atomic.AddInt64(&bp.stats.TotalProcessingTime, int64(result.Duration))
+	atomic.AddInt64(&bp.stats.TotalProcessingTime, result.Duration.Nanoseconds())
 
 	if len(result.Errors) > 0 {
 		atomic.AddInt64(&bp.stats.FailedBatches, 1)
@@ -581,10 +582,10 @@ func (bp *BatchProcessor) collectStats() {
 
 	// Calculate average processing time
 	completedBatches := atomic.LoadInt64(&bp.stats.CompletedBatches)
-	totalProcessingTime := atomic.LoadInt64(&bp.stats.TotalProcessingTime)
+	totalProcessingTimeNs := atomic.LoadInt64(&bp.stats.TotalProcessingTime)
 
 	if completedBatches > 0 {
-		bp.stats.AvgProcessingTime = time.Duration(totalProcessingTime / completedBatches)
+		bp.stats.AvgProcessingTime = time.Duration(totalProcessingTimeNs / completedBatches)
 	}
 
 	// Calculate throughput
@@ -777,9 +778,13 @@ func (bp *BatchPrefetcher) HandleResult(result *BatchResult) {
 // NewAsyncBatchProcessor creates a new async batch processor
 func NewAsyncBatchProcessor(config AsyncProcessingConfig) *AsyncBatchProcessor {
 	return &AsyncBatchProcessor{
-		config:     config,
-		workerPool: NewWorkerPool(config.NumWorkers, config.QueueSize, config.WorkerTimeout),
-		stats:      &AsyncProcessingStats{},
+		config: config,
+		workerPool: NewParallelProcessor(ParallelProcessorConfig{
+			MaxWorkers:    config.NumWorkers,
+			QueueSize:     config.QueueSize,
+			WorkerTimeout: config.WorkerTimeout,
+		}),
+		stats: &AsyncProcessingStats{},
 	}
 }
 
@@ -789,7 +794,7 @@ func (abp *AsyncBatchProcessor) Start(ctx context.Context) {
 		return
 	}
 
-	abp.workerPool.Start(ctx)
+	_ = abp.workerPool.Start()
 }
 
 // Additional helper functions

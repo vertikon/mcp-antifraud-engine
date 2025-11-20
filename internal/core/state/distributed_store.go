@@ -540,7 +540,7 @@ func (dss *DistributedStateStore) Lock(ctx context.Context, key string, ttl time
 	start := time.Now()
 	defer func() {
 		atomic.AddInt64(&dss.stats.LockOperations, 1)
-		atomic.StoreInt64(&dss.stats.LockWaitTime.Nanoseconds(), time.Since(start).Nanoseconds())
+		atomic.StoreInt64((*int64)(&dss.stats.LockWaitTime), time.Since(start).Nanoseconds())
 	}()
 
 	// Try remote store first
@@ -646,16 +646,16 @@ func (dss *DistributedStateStore) Stats() StateStoreStats {
 
 // updateReadLatency updates read latency statistics
 func (dss *DistributedStateStore) updateReadLatency(latency time.Duration) {
-	current := atomic.LoadInt64(&dss.stats.AvgReadLatency.Nanoseconds())
-	newAvg := time.Duration((int64(current) + int64(latency.Nanoseconds())) / 2)
-	atomic.StoreInt64(&dss.stats.AvgReadLatency.Nanoseconds(), int64(newAvg))
+	current := atomic.LoadInt64((*int64)(&dss.stats.AvgReadLatency))
+	newAvg := time.Duration((current + latency.Nanoseconds()) / 2)
+	atomic.StoreInt64((*int64)(&dss.stats.AvgReadLatency), int64(newAvg))
 }
 
 // updateWriteLatency updates write latency statistics
 func (dss *DistributedStateStore) updateWriteLatency(latency time.Duration) {
-	current := atomic.LoadInt64(&dss.stats.AvgWriteLatency.Nanoseconds())
-	newAvg := time.Duration((int64(current) + int64(latency.Nanoseconds())) / 2)
-	atomic.StoreInt64(&dss.stats.AvgWriteLatency.Nanoseconds(), int64(newAvg))
+	current := atomic.LoadInt64((*int64)(&dss.stats.AvgWriteLatency))
+	newAvg := time.Duration((current + latency.Nanoseconds()) / 2)
+	atomic.StoreInt64((*int64)(&dss.stats.AvgWriteLatency), int64(newAvg))
 }
 
 // NewMemoryStateStore creates a new in-memory state store

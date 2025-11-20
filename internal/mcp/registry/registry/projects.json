@@ -1,0 +1,85 @@
+{
+  "project1": {
+    "id": "project-project1-1763678994",
+    "name": "project1",
+    "stack": "go",
+    "path": "/tmp/project1",
+    "features": null,
+    "config": null,
+    "status": "active",
+    "created_at": "2025-11-20T19:49:54.2971927-03:00",
+    "updated_at": "2025-11-20T19:49:54.2971927-03:00",
+    "size": 0,
+    "files": 0
+  },
+  "project2": {
+    "id": "project-project2-1763678994",
+    "name": "project2",
+    "stack": "web",
+    "path": "/tmp/project2",
+    "features": null,
+    "config": null,
+    "status": "active",
+    "created_at": "2025-11-20T19:49:54.2971927-03:00",
+    "updated_at": "2025-11-20T19:49:54.2971927-03:00",
+    "size": 0,
+    "files": 0
+  },
+  "test-get": {
+    "id": "project-test-get-1763678994",
+    "name": "test-get",
+    "stack": "go",
+    "path": "/tmp/test-get",
+    "features": null,
+    "config": null,
+    "status": "active",
+    "created_at": "2025-11-20T19:49:54.2781721-03:00",
+    "updated_at": "2025-11-20T19:49:54.2781721-03:00",
+    "size": 0,
+    "files": 0
+  },
+  "test-path": {
+    "id": "project-test-path-1763679020",
+    "name": "test-path",
+    "stack": "go",
+    "path": "/tmp/test-path",
+    "features": null,
+    "config": null,
+    "status": "active",
+    "created_at": "2025-11-20T19:50:20.0086146-03:00",
+    "updated_at": "2025-11-20T19:50:20.0086146-03:00",
+    "size": 0,
+    "files": 0
+  },
+  "test-project": {
+    "id": "project-test-project-1763679019",
+    "name": "test-project",
+    "stack": "go",
+    "path": "/tmp/test-project",
+    "features": null,
+    "config": null,
+    "status": "active",
+    "created_at": "2025-11-20T19:50:19.9841174-03:00",
+    "updated_at": "2025-11-20T19:50:19.9841174-03:00",
+    "size": 0,
+    "files": 0
+  },
+  "test-update": {
+    "id": "project-test-update-1763678890",
+    "name": "test-update",
+    "stack": "go",
+    "path": "/tmp/test-update",
+    "features": [
+      "feature1",
+      "feature2"
+    ],
+    "config": {
+      "key": "value"
+    },
+    "status": "active",
+    "created_at": "2025-11-20T19:48:10.251328035-03:00",
+    "updated_at": "2025-11-20T20:10:08.2996652-03:00",
+    "size": 0,
+    "files": 0
+  }
+}

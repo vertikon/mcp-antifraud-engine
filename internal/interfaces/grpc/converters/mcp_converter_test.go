@@ -3,10 +3,10 @@ package converters
 import (
 	"testing"
 
-	mcpv1 "github.com/vertikon/mcp-hulk/api/generated/go/mcp/v1"
-	"github.com/vertikon/mcp-hulk/internal/application/dtos"
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
+	mcpv1 "github.com/vertikon/mcp-hulk/api/generated/go/mcp/v1"
+	"github.com/vertikon/mcp-hulk/internal/application/dtos"
 )
 
 func TestToProtoCreateMCPRequest(t *testing.T) {
@@ -248,7 +248,7 @@ func TestFromProtoListMCPsResponse(t *testing.T) {
 		{
 			name: "empty response",
 			proto: &mcpv1.ListMCPsResponse{
-				Mcps: []*mcpv1.MCPResponse{},
+				Mcps:  []*mcpv1.MCPResponse{},
 				Total: 0,
 			},
 			expected: 0,
@@ -262,4 +262,3 @@ func TestFromProtoListMCPsResponse(t *testing.T) {
 		})
 	}
 }
-

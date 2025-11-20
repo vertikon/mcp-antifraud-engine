@@ -3,7 +3,6 @@ package transformer
 
 import (
 	"context"
-	"fmt"
 	"math"
 	"sync"
 	"time"
@@ -51,6 +50,22 @@ type PositionalEncodingLayer struct {
 	stats        *PositionalEncodingStats
 	mu           sync.RWMutex
 	cache        map[int]*Tensor
+}
+
+// ALiBiBias implements ALiBi (Attention with Linear Biases) for positional encoding
+type ALiBiBias struct {
+	numHeads  int
+	maxSeqLen int
+	slope     []float64
+	bias      *Tensor
+	mu        sync.RWMutex
+}
+
+// RotaryCache contains cached rotary embedding data
+type RotaryCache struct {
+	Sin    *Tensor
+	Cos    *Tensor
+	SeqLen int
 }
 
 // XPosembeddings implements XPos (Extrapolatable Positional Encoding)
@@ -296,7 +311,7 @@ func (p *PositionalEncodingLayer) applyRotaryEncoding(input *Tensor, seqOffset i
 		return input, nil
 	}
 
-	return p.rotaryEmbeds.Apply(input, seqOffset)
+	return p.rotaryEmbeds.ApplyWithOffset(input, seqOffset)
 }
 
 // applyALiBiEncoding applies ALiBi bias
@@ -405,13 +420,12 @@ func NewRotaryEmbeddingsWithConfig(config PositionalEncodingConfig) *RotaryEmbed
 		dim:       headDim,
 		maxSeqLen: config.MaxSeqLen,
 		base:      base,
-		scale:     config.Scale,
 		cache:     make(map[int]*RotaryCache),
 	}
 }
 
-// Apply applies rotary embeddings with sequence offset
-func (r *RotaryEmbeddings) Apply(input *Tensor, seqOffset int) (*Tensor, error) {
+// ApplyWithOffset applies rotary embeddings with sequence offset
+func (r *RotaryEmbeddings) ApplyWithOffset(input *Tensor, seqOffset int) (*Tensor, error) {
 	r.mu.RLock()
 	defer r.mu.RUnlock()
 
@@ -536,6 +550,26 @@ func (x *XPosembeddings) generateXPosCache(seqOffset, seqLen int) *XPosCache {
 func (x *XPosembeddings) applyXPosCache(input *Tensor, cache *XPosCache) (*Tensor, error) {
 	// Simplified XPos application
 	return input, nil
+}
+
+// NewALiBiBiasWithConfig creates ALiBi bias with config
+func NewALiBiBiasWithConfig(config PositionalEncodingConfig) *ALiBiBias {
+	numHeads := config.HiddenSize / 64 // Default to 64-dim per head
+	if numHeads == 0 {
+		numHeads = 12 // Fallback
+	}
+
+	slope := make([]float64, numHeads)
+	for i := 0; i < numHeads; i++ {
+		slope[i] = math.Pow(2.0, -8.0/float64(numHeads)*float64(i))
+	}
+
+	return &ALiBiBias{
+		numHeads:  numHeads,
+		maxSeqLen: config.MaxSeqLen,
+		slope:     slope,
+		bias:      t.zeros(numHeads, config.MaxSeqLen, config.MaxSeqLen),
+	}
 }
 
 // NewRelativePositionBias creates relative position bias

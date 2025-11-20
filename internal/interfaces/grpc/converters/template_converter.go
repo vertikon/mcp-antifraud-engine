@@ -144,4 +144,3 @@ func ToDTOUpdateTemplateRequest(proto *templatev1.UpdateTemplateRequest) *dtos.U
 		Metadata:    metadata,
 	}
 }
-

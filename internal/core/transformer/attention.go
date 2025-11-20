@@ -6,6 +6,7 @@ import (
 	"fmt"
 	"math"
 	"sync"
+	"time"
 
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
@@ -105,7 +106,8 @@ type RotaryEmbeddings struct {
 	dim       int
 	maxSeqLen int
 	base      float64
-	cache     map[int]*Tensor
+	scale     bool
+	cache     map[int]*RotaryCache
 	mu        sync.RWMutex
 }
 
@@ -393,7 +395,8 @@ func NewRotaryEmbeddings(dim, maxSeqLen int, base float64) *RotaryEmbeddings {
 		dim:       dim,
 		maxSeqLen: maxSeqLen,
 		base:      base,
-		cache:     make(map[int]*Tensor),
+		scale:     false,
+		cache:     make(map[int]*RotaryCache),
 	}
 }
 

@@ -217,7 +217,7 @@ func NewParallelProcessor(config ParallelProcessorConfig) *WorkerPool {
 
 	// Initialize auto scaler
 	if config.AutoScaling {
-		pool.autoScaler = NewAutoScaler(config.MaxWorkers, config)
+		pool.autoScaler = NewAutoScaler(config.MaxWorkers, pool)
 	}
 
 	return pool
@@ -327,7 +327,9 @@ func (pp *WorkerPool) processTask(worker *Worker, task *ParallelTask) {
 	worker.CurrentTask = task
 	worker.Busy = true
 	now := time.Now()
-	worker.LastTaskTime = time.Since(now)
+	if worker.Stats != nil {
+		worker.Stats.LastTaskTime = time.Since(now)
+	}
 	worker.mu.Unlock()
 
 	startTime := time.Now()
@@ -460,7 +462,6 @@ func (pp *WorkerPool) collectStats() {
 
 	// Calculate throughput
 	completed := atomic.LoadInt64(&pp.stats.TotalTasksCompleted)
-	submitted := atomic.LoadInt64(&pp.stats.TotalTasksSubmitted)
 
 	if completed > 0 {
 		pp.stats.Throughput = float64(completed) / time.Since(time.Now()).Seconds()

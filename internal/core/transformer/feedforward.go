@@ -52,6 +52,7 @@ type FeedForwardNetwork struct {
 	expertBiases   []*Tensor
 	routerWeights  *Tensor
 	routerBias     *Tensor
+	router         *Router
 	mu             sync.RWMutex
 	stats          *FeedForwardStats
 }
@@ -133,6 +134,11 @@ func NewFeedForwardNetwork(config FeedForwardConfig) *FeedForwardNetwork {
 	// Initialize MoE if configured
 	if config.NumExperts > 0 {
 		ffn.initMoEWeights()
+		topK := config.TopK
+		if topK == 0 {
+			topK = 2 // Default
+		}
+		ffn.router = NewRouter(config.HiddenSize, config.NumExperts, topK)
 	}
 
 	return ffn
@@ -391,6 +397,20 @@ func NewRouter(inputSize, numExperts, topK int) *Router {
 		topK:    topK,
 		stats:   &RouterStats{},
 	}
+}
+
+// Forward computes routing scores (alias for compatibility)
+func (r *Router) Forward(input *Tensor) (*Tensor, error) {
+	// Compute routing scores
+	scores := t.matmul(input, r.weights)
+	if r.bias != nil {
+		scores = t.add(scores, r.bias)
+	}
+
+	// Apply softmax
+	probs := t.softmax(scores, -1)
+
+	return probs, nil
 }
 
 // Route routes inputs to experts

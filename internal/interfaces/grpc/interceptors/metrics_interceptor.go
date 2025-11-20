@@ -124,9 +124,8 @@ func (m *MetricsInterceptor) Stream() grpc.StreamServerInterceptor {
 // GetMetrics returns current metrics snapshot
 func (m *MetricsInterceptor) GetMetrics() map[string]interface{} {
 	return map[string]interface{}{
-		"requests_total":      grpcRequestsTotal,
-		"request_duration":    grpcRequestDuration,
-		"requests_in_flight":  grpcRequestsInFlight,
+		"requests_total":     grpcRequestsTotal,
+		"request_duration":   grpcRequestDuration,
+		"requests_in_flight": grpcRequestsInFlight,
 	}
 }
-

@@ -60,9 +60,9 @@ func ToProtoGenerateMCPRequest(dto *dtos.GenerateMCPRequest) *mcpv1.GenerateMCPR
 	}
 
 	return &mcpv1.GenerateMCPRequest{
-		TemplateId:  dto.TemplateID,
-		Parameters:  params,
-		OutputPath:  dto.OutputPath,
+		TemplateId: dto.TemplateID,
+		Parameters: params,
+		OutputPath: dto.OutputPath,
 	}
 }
 
@@ -203,4 +203,3 @@ func ToDTOGenerateMCPRequest(proto *mcpv1.GenerateMCPRequest) *dtos.GenerateMCPR
 		OutputPath: proto.OutputPath,
 	}
 }
-

@@ -61,7 +61,7 @@ func (s *TemplateServer) CreateTemplate(ctx context.Context, req *templatev1.Cre
 func (s *TemplateServer) ListTemplates(ctx context.Context, req *templatev1.ListTemplatesRequest) (*templatev1.ListTemplatesResponse, error) {
 	s.logger.Info("ListTemplates gRPC call")
 
-	templates, total, err := s.templateService.ListTemplates(ctx)
+	templates, err := s.templateService.ListTemplates(ctx)
 	if err != nil {
 		s.logger.Error("Failed to list templates", zap.Error(err))
 		return nil, status.Error(codes.Internal, err.Error())
@@ -74,7 +74,7 @@ func (s *TemplateServer) ListTemplates(ctx context.Context, req *templatev1.List
 
 	return &templatev1.ListTemplatesResponse{
 		Templates: protoTemplates,
-		Total:     int32(total),
+		Total:     int32(len(protoTemplates)),
 	}, nil
 }
 

@@ -341,7 +341,10 @@ func (h *ListTemplatesHandler) Handle(ctx context.Context, request *JSONRPCReque
 		Category string `json:"category,omitempty"`
 	}
 
-	h.parseParams(request.Params, &params)
+	if err := parseParams(request.Params, &params); err != nil {
+		return NewErrorResponse(request.ID, ErrCodeInvalidParams,
+			fmt.Sprintf("Invalid parameters: %v", err), nil), nil
+	}
 
 	templates, err := h.registry.ListTemplates(registry.TemplateFilter{
 		Stack:    params.Stack,
@@ -443,7 +446,10 @@ func (h *ListProjectsHandler) Handle(ctx context.Context, request *JSONRPCReques
 		Status string `json:"status,omitempty"`
 	}
 
-	h.parseParams(request.Params, &params)
+	if err := parseParams(request.Params, &params); err != nil {
+		return NewErrorResponse(request.ID, ErrCodeInvalidParams,
+			fmt.Sprintf("Invalid parameters: %v", err), nil), nil
+	}
 
 	projects, err := h.registry.ListProjects(registry.ProjectFilter{
 		Stack:  params.Stack,

@@ -12,6 +12,9 @@ const (
 	// StackTypeGo represents a Go-based MCP
 	StackTypeGo StackType = "go"
 
+	// StackTypeGoPremium represents a premium Go-based MCP template
+	StackTypeGoPremium StackType = "go-premium"
+
 	// StackTypeTinyGo represents a TinyGo/WASM-based MCP
 	StackTypeTinyGo StackType = "tinygo"
 
@@ -28,7 +31,7 @@ const (
 // IsValid checks if the stack type is valid
 func (s StackType) IsValid() bool {
 	switch s {
-	case StackTypeGo, StackTypeTinyGo, StackTypeRust, StackTypeWeb, StackTypePremium:
+	case StackTypeGo, StackTypeGoPremium, StackTypeTinyGo, StackTypeRust, StackTypeWeb, StackTypePremium:
 		return true
 	default:
 		return false
@@ -44,7 +47,7 @@ func (s StackType) String() string {
 func ParseStackType(s string) (StackType, error) {
 	st := StackType(s)
 	if !st.IsValid() {
-		return "", fmt.Errorf("invalid stack type: %s (valid types: go, tinygo, rust, web, premium)", s)
+		return "", fmt.Errorf("invalid stack type: %s (valid types: go, go-premium, tinygo, rust, web, premium)", s)
 	}
 	return st, nil
 }
@@ -56,4 +59,9 @@ func MustParseStackType(s string) StackType {
 		panic(err)
 	}
 	return st
+}
+
+// NewStackType validates and returns a StackType instance.
+func NewStackType(s string) (StackType, error) {
+	return ParseStackType(s)
 }

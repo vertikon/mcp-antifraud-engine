@@ -260,4 +260,3 @@ func FromProtoListModelsResponse(proto *aiv1.ListModelsResponse) []string {
 	}
 	return proto.Models
 }
-

@@ -2,7 +2,6 @@ package grpc
 
 import (
 	"context"
-	"strconv"
 
 	mcpv1 "github.com/vertikon/mcp-hulk/api/generated/go/mcp/v1"
 	"github.com/vertikon/mcp-hulk/internal/interfaces/grpc/converters"
@@ -62,19 +61,7 @@ func (s *MCPServer) CreateMCP(ctx context.Context, req *mcpv1.CreateMCPRequest) 
 func (s *MCPServer) ListMCPs(ctx context.Context, req *mcpv1.ListMCPsRequest) (*mcpv1.ListMCPsResponse, error) {
 	s.logger.Info("ListMCPs gRPC call")
 
-	var limit, offset int
-	if req.Limit != "" {
-		if l, err := strconv.Atoi(req.Limit); err == nil {
-			limit = l
-		}
-	}
-	if req.Offset != "" {
-		if o, err := strconv.Atoi(req.Offset); err == nil {
-			offset = o
-		}
-	}
-
-	mcps, total, err := s.mcpService.ListMCPs(ctx, limit, offset)
+	mcps, err := s.mcpService.ListMCPs(ctx, req.Limit, req.Offset)
 	if err != nil {
 		s.logger.Error("Failed to list MCPs", zap.Error(err))
 		return nil, status.Error(codes.Internal, err.Error())
@@ -87,7 +74,7 @@ func (s *MCPServer) ListMCPs(ctx context.Context, req *mcpv1.ListMCPsRequest) (*
 
 	return &mcpv1.ListMCPsResponse{
 		Mcps:  protoMcps,
-		Total: int32(total),
+		Total: int32(len(protoMcps)),
 	}, nil
 }
 

@@ -107,4 +107,3 @@ func TestAuthInterceptor_Unary(t *testing.T) {
 		})
 	}
 }
-

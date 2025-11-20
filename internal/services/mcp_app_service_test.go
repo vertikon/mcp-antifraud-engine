@@ -363,10 +363,10 @@ func TestMCPAppService_DeleteMCP(t *testing.T) {
 
 func TestMCPAppService_ValidateMCP(t *testing.T) {
 	tests := []struct {
-		name    string
-		id      string
-		setup   func(*MockMCPRepository, *MockValidator)
-		wantErr bool
+		name      string
+		id        string
+		setup     func(*MockMCPRepository, *MockValidator)
+		wantErr   bool
 		wantValid bool
 	}{
 		{
@@ -378,7 +378,7 @@ func TestMCPAppService_ValidateMCP(t *testing.T) {
 				mcpRepo.On("FindByID", mock.Anything, "test-id").Return(mcp, nil)
 				val.On("Validate", mock.Anything, mcp).Return(&validators.ValidationResult{Valid: true}, nil)
 			},
-			wantErr: false,
+			wantErr:   false,
 			wantValid: true,
 		},
 		{
@@ -387,7 +387,7 @@ func TestMCPAppService_ValidateMCP(t *testing.T) {
 			setup: func(mcpRepo *MockMCPRepository, val *MockValidator) {
 				mcpRepo.On("FindByID", mock.Anything, "nonexistent").Return(nil, errors.New("not found"))
 			},
-			wantErr: false,
+			wantErr:   false,
 			wantValid: false,
 		},
 	}
@@ -411,4 +411,3 @@ func TestMCPAppService_ValidateMCP(t *testing.T) {
 		})
 	}
 }
-

@@ -252,4 +252,3 @@ func TestTemplateAppService_DeleteTemplate(t *testing.T) {
 		})
 	}
 }
-

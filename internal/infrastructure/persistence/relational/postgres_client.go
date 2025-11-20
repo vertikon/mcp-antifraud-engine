@@ -3,11 +3,11 @@ package relational
 
 import (
 	"context"
-	"database/sql"
 	"fmt"
 	"time"
 
 	"github.com/jackc/pgx/v5"
+	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jackc/pgx/v5/pgxpool"
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
@@ -31,7 +31,7 @@ type PostgresClient interface {
 	QueryRow(ctx context.Context, sql string, args ...interface{}) pgx.Row
 
 	// Exec executes a query without returning rows
-	Exec(ctx context.Context, sql string, args ...interface{}) (pgx.CommandTag, error)
+	Exec(ctx context.Context, sql string, args ...interface{}) (pgconn.CommandTag, error)
 
 	// Begin starts a transaction
 	Begin(ctx context.Context) (pgx.Tx, error)
@@ -226,9 +226,9 @@ func (c *postgresClient) QueryRow(ctx context.Context, sql string, args ...inter
 }
 
 // Exec executes a query without returning rows
-func (c *postgresClient) Exec(ctx context.Context, sql string, args ...interface{}) (pgx.CommandTag, error) {
+func (c *postgresClient) Exec(ctx context.Context, sql string, args ...interface{}) (pgconn.CommandTag, error) {
 	if !c.connected || c.pool == nil {
-		return pgx.CommandTag{}, fmt.Errorf("not connected to database")
+		return pgconn.CommandTag{}, fmt.Errorf("not connected to database")
 	}
 
 	c.logger.Debug("Executing command",

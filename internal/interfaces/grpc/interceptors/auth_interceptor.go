@@ -18,8 +18,22 @@ type AuthManager interface {
 	HasPermission(userID string, resource string, action string) bool
 }
 
-// AuthInterceptor creates authentication interceptor for gRPC
-func AuthInterceptor(authManager AuthManager) grpc.UnaryServerInterceptor {
+// AuthInterceptor provides authentication for gRPC requests
+type AuthInterceptor struct {
+	authManager AuthManager
+	logger      *zap.Logger
+}
+
+// NewAuthInterceptor creates a new auth interceptor
+func NewAuthInterceptor(authManager AuthManager) *AuthInterceptor {
+	return &AuthInterceptor{
+		authManager: authManager,
+		logger:      logger.Get(),
+	}
+}
+
+// Unary returns unary server interceptor
+func (a *AuthInterceptor) Unary() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req interface{},
@@ -47,9 +61,9 @@ func AuthInterceptor(authManager AuthManager) grpc.UnaryServerInterceptor {
 		token := parts[1]
 
 		// Validate token
-		userID, err := authManager.ValidateToken(token)
+		userID, err := a.authManager.ValidateToken(token)
 		if err != nil {
-			logger.Warn("Token validation failed", zap.Error(err))
+			a.logger.Warn("Token validation failed", zap.Error(err))
 			return nil, status.Error(codes.Unauthenticated, "invalid or expired token")
 		}
 
@@ -58,6 +72,52 @@ func AuthInterceptor(authManager AuthManager) grpc.UnaryServerInterceptor {
 
 		return handler(ctx, req)
 	}
+}
+
+// Stream returns stream server interceptor
+func (a *AuthInterceptor) Stream() grpc.StreamServerInterceptor {
+	return func(
+		srv interface{},
+		ss grpc.ServerStream,
+		info *grpc.StreamServerInfo,
+		handler grpc.StreamHandler,
+	) error {
+		ctx := ss.Context()
+		md, ok := metadata.FromIncomingContext(ctx)
+		if !ok {
+			return status.Error(codes.Unauthenticated, "metadata not provided")
+		}
+
+		authHeaders := md.Get("authorization")
+		if len(authHeaders) == 0 {
+			return status.Error(codes.Unauthenticated, "authorization header required")
+		}
+
+		authHeader := authHeaders[0]
+		parts := strings.Split(authHeader, " ")
+		if len(parts) != 2 || parts[0] != "Bearer" {
+			return status.Error(codes.Unauthenticated, "invalid authorization header format")
+		}
+
+		token := parts[1]
+		userID, err := a.authManager.ValidateToken(token)
+		if err != nil {
+			return status.Error(codes.Unauthenticated, "invalid or expired token")
+		}
+
+		ctx = context.WithValue(ctx, "user_id", userID)
+		return handler(srv, &wrappedServerStream{ServerStream: ss, ctx: ctx})
+	}
+}
+
+// wrappedServerStream wraps ServerStream to override context
+type wrappedServerStream struct {
+	grpc.ServerStream
+	ctx context.Context
+}
+
+func (w *wrappedServerStream) Context() context.Context {
+	return w.ctx
 }
 
 // RBACInterceptor creates RBAC interceptor for gRPC
@@ -82,4 +142,3 @@ func RBACInterceptor(authManager AuthManager, resource string, action string) gr
 		return handler(ctx, req)
 	}
 }
-

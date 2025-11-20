@@ -10,8 +10,20 @@ import (
 	"google.golang.org/grpc/status"
 )
 
-// LoggingInterceptor creates logging interceptor for gRPC
-func LoggingInterceptor() grpc.UnaryServerInterceptor {
+// LoggingInterceptor provides logging for gRPC requests
+type LoggingInterceptor struct {
+	logger *zap.Logger
+}
+
+// NewLoggingInterceptor creates a new logging interceptor
+func NewLoggingInterceptor() *LoggingInterceptor {
+	return &LoggingInterceptor{
+		logger: logger.Get(),
+	}
+}
+
+// Unary returns unary server interceptor
+func (l *LoggingInterceptor) Unary() grpc.UnaryServerInterceptor {
 	return func(
 		ctx context.Context,
 		req interface{},
@@ -33,7 +45,7 @@ func LoggingInterceptor() grpc.UnaryServerInterceptor {
 		}
 
 		// Log request
-		logger.Info("gRPC request",
+		l.logger.Info("gRPC request",
 			zap.String("method", info.FullMethod),
 			zap.String("code", code.String()),
 			zap.Duration("duration", duration),
@@ -44,3 +56,28 @@ func LoggingInterceptor() grpc.UnaryServerInterceptor {
 	}
 }
 
+// Stream returns stream server interceptor
+func (l *LoggingInterceptor) Stream() grpc.StreamServerInterceptor {
+	return func(
+		srv interface{},
+		ss grpc.ServerStream,
+		info *grpc.StreamServerInfo,
+		handler grpc.StreamHandler,
+	) error {
+		start := time.Now()
+
+		err := handler(srv, ss)
+
+		duration := time.Since(start)
+		code := status.Code(err)
+
+		l.logger.Info("gRPC stream",
+			zap.String("method", info.FullMethod),
+			zap.String("code", code.String()),
+			zap.Duration("duration", duration),
+			zap.Error(err),
+		)
+
+		return err
+	}
+}

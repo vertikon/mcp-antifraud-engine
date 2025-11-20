@@ -24,10 +24,10 @@ type AIRoutingPolicy struct {
 
 // RoutingRule represents a routing rule
 type RoutingRule struct {
-	Provider    string
-	Model       string
-	Conditions  map[string]interface{}
-	Priority    int
+	Provider   string
+	Model      string
+	Conditions map[string]interface{}
+	Priority   int
 }
 
 // NewAIRoutingPolicy creates a new AI routing policy
@@ -52,7 +52,7 @@ func NewAIRoutingPolicy(ctx context.Context) *AIRoutingPolicy {
 		Conditions: map[string]interface{}{"type": "code"},
 		Priority:   3,
 	}
-	
+
 	return &AIRoutingPolicy{
 		BasePolicy:   NewBasePolicy(ctx),
 		routingRules: rules,
@@ -129,4 +129,3 @@ func (p *AIRoutingPolicy) GetRule(name string) (RoutingRule, bool) {
 	rule, exists := p.routingRules[name]
 	return rule, exists
 }
-

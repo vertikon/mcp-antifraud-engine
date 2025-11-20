@@ -11,108 +11,60 @@ import (
 	"go.uber.org/zap"
 )
 
-// AttentionConfig represents attention mechanism configuration
-type AttentionConfig struct {
-	NumHeads      int     `json:"num_heads"`
-	HeadDim       int     `json:"head_dim"`
-	Dropout       float64 `json:"dropout"`
-	UseFlash      bool    `json:"use_flash"`
-	Scale         float64 `json:"scale"`
-}
-
-// FeedForwardConfig represents feed-forward network configuration
-type FeedForwardConfig struct {
-	HiddenSize    int     `json:"hidden_size"`
-	Intermediate  int     `json:"intermediate_size"`
-	Dropout       float64 `json:"dropout"`
-	Activation    string  `json:"activation"`
-	UseBias       bool    `json:"use_bias"`
-}
-
 // TransformerLayer represents a single transformer layer
 type TransformerLayer struct {
-	attention     *MultiHeadAttention
-	feedForward   *FeedForwardNetwork
-	layernorm1    *LayerNorm
-	layernorm2    *LayerNorm
-	dropout       float64
-	hiddenSize    int
-}
-
-// GLMTransformer represents the GLM-4.6 transformer architecture
-type GLMTransformer struct {
-	layers        []*TransformerLayer
-	embeddings    *EmbeddingLayer
-	posEncoding   *PositionalEncoding
-	layernorm     *LayerNorm
-	config        GLMConfig
-	mu            sync.RWMutex
-}
-
-// GLMConfig represents the full GLM-4.6 configuration
-type GLMConfig struct {
-	VocabSize       int                 `json:"vocab_size"`
-	HiddenSize      int                 `json:"hidden_size"`
-	NumLayers       int                 `json:"num_layers"`
-	NumHeads        int                 `json:"num_heads"`
-	MaxSeqLen       int                 `json:"max_seq_len"`
-	Dropout         float64             `json:"dropout"`
-	Attention       AttentionConfig      `json:"attention"`
-	FeedForward     FeedForwardConfig   `json:"feed_forward"`
-	UseRotaryEmbeds bool                `json:"use_rotary_embeds"`
-	LayerNormEps    float64             `json:"layer_norm_eps"`
-}
-
-// Tensor represents a multi-dimensional tensor (simplified)
-type Tensor struct {
-	Data     []float64 `json:"data"`
-	Shape    []int     `json:"shape"`
-	RequiresGrad bool   `json:"requires_grad"`
-}
-
-// MultiHeadAttention implements multi-head attention mechanism
-type MultiHeadAttention struct {
-	config       AttentionConfig
-	hiddenSize   int
-	headDim      int
-	queryWeights *Tensor
-	keyWeights   *Tensor
-	valueWeights *Tensor
-	outputWeights *Tensor
-	bias         *Tensor
-}
-
-// FeedForwardNetwork implements the position-wise feed-forward network
-type FeedForwardNetwork struct {
-	config      FeedForwardConfig
-	weight1     *Tensor
-	bias1       *Tensor
-	weight2     *Tensor
-	bias2       *Tensor
+	attention   *MultiHeadAttention
+	feedForward *FeedForwardNetwork
+	layernorm1  *LayerNorm
+	layernorm2  *LayerNorm
+	dropout     float64
 	hiddenSize  int
-	intermediate int
 }
 
-// EmbeddingLayer represents token embeddings
-type EmbeddingLayer struct {
-	vocabSize  int
-	hiddenSize int
-	weight     *Tensor
+// GLMTransformer represents GLM-4.6 transformer architecture
+type GLMTransformer struct {
+	layers      []*TransformerLayer
+	embeddings  *EmbeddingLayer
+	posEncoding *PositionalEncoding
+	layernorm   *LayerNorm
+	config      GLMConfig
+	mu          sync.RWMutex
+}
+
+// GLMConfig represents full GLM-4.6 configuration
+type GLMConfig struct {
+	VocabSize       int               `json:"vocab_size"`
+	HiddenSize      int               `json:"hidden_size"`
+	NumLayers       int               `json:"num_layers"`
+	NumHeads        int               `json:"num_heads"`
+	MaxSeqLen       int               `json:"max_seq_len"`
+	Dropout         float64           `json:"dropout"`
+	Attention       AttentionConfig   `json:"attention"`
+	FeedForward     FeedForwardConfig `json:"feed_forward"`
+	UseRotaryEmbeds bool              `json:"use_rotary_embeds"`
+	LayerNormEps    float64           `json:"layer_norm_eps"`
 }
 
 // PositionalEncoding represents positional encoding
 type PositionalEncoding struct {
-	maxSeqLen int
+	maxSeqLen  int
 	hiddenSize int
-	encoding  *Tensor
+	encoding   *Tensor
 }
 
 // LayerNorm implements layer normalization
 type LayerNorm struct {
-	weight   *Tensor
-	bias     *Tensor
-	eps      float64
+	weight     *Tensor
+	bias       *Tensor
+	eps        float64
 	hiddenSize int
+}
+
+// Tensor represents a multi-dimensional tensor (simplified)
+type Tensor struct {
+	Data         []float64 `json:"data"`
+	Shape        []int     `json:"shape"`
+	RequiresGrad bool      `json:"requires_grad"`
 }
 
 // NewGLMTransformer creates a new GLM-4.6 transformer
@@ -124,11 +76,11 @@ func NewGLMTransformer(config GLMConfig) *GLMTransformer {
 	)
 
 	transformer := &GLMTransformer{
-		config:     config,
-		layers:     make([]*TransformerLayer, config.NumLayers),
-		embeddings: NewEmbeddingLayer(config.VocabSize, config.HiddenSize),
+		config:      config,
+		layers:      make([]*TransformerLayer, config.NumLayers),
+		embeddings:  NewEmbeddingLayer(config.VocabSize, config.HiddenSize),
 		posEncoding: NewPositionalEncoding(config.MaxSeqLen, config.HiddenSize),
-		layernorm: NewLayerNorm(config.HiddenSize, config.LayerNormEps),
+		layernorm:   NewLayerNorm(config.HiddenSize, config.LayerNormEps),
 	}
 
 	// Create transformer layers
@@ -147,381 +99,186 @@ func NewTransformerLayer(config GLMConfig) *TransformerLayer {
 		layernorm1:  NewLayerNorm(config.HiddenSize, config.LayerNormEps),
 		layernorm2:  NewLayerNorm(config.HiddenSize, config.LayerNormEps),
 		dropout:     config.Dropout,
-		hiddenSize:   config.HiddenSize,
+		hiddenSize:  config.HiddenSize,
 	}
-}
-
-// Forward performs forward pass through the transformer
-func (t *GLMTransformer) Forward(ctx context.Context, input *Tensor, attentionMask *Tensor) (*Tensor, error) {
-	t.mu.RLock()
-	defer t.mu.RUnlock()
-
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	default:
-	}
-
-	// Embedding layer
-	hidden, err := t.embeddings.Forward(input)
-	if err != nil {
-		return nil, fmt.Errorf("embedding error: %w", err)
-	}
-
-	// Add positional encoding
-	if t.posEncoding != nil {
-		posEncoded, err := t.posEncoding.Forward(hidden)
-		if err != nil {
-			return nil, fmt.Errorf("positional encoding error: %w", err)
-		}
-		hidden = posEncoded
-	}
-
-	// Pass through transformer layers
-	for i, layer := range t.layers {
-		select {
-		case <-ctx.Done():
-			return nil, ctx.Err()
-		default:
-		}
-
-		layerOutput, err := layer.Forward(ctx, hidden, attentionMask)
-		if err != nil {
-			return nil, fmt.Errorf("layer %d error: %w", i, err)
-		}
-		hidden = layerOutput
-
-		logger.Debug("Transformer layer processed",
-			zap.Int("layer", i),
-			zap.Float64("mean_activation", t.meanActivation(hidden)),
-		)
-	}
-
-	// Final layer norm
-	output, err := t.layernorm.Forward(hidden)
-	if err != nil {
-		return nil, fmt.Errorf("final layer norm error: %w", err)
-	}
-
-	return output, nil
-}
-
-// Forward performs forward pass through a transformer layer
-func (l *TransformerLayer) Forward(ctx context.Context, input *Tensor, attentionMask *Tensor) (*Tensor, error) {
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	default:
-	}
-
-	// Pre-norm + attention
-	normInput, err := l.layernorm1.Forward(input)
-	if err != nil {
-		return nil, fmt.Errorf("pre-norm error: %w", err)
-	}
-
-	attnOutput, err := l.attention.Forward(ctx, normInput, normInput, normInput, attentionMask)
-	if err != nil {
-		return nil, fmt.Errorf("attention error: %w", err)
-	}
-
-	// Residual connection
-	residual1 := t.add(input, attnOutput)
-
-	// Pre-norm + feed-forward
-	normResidual, err := l.layernorm2.Forward(residual1)
-	if err != nil {
-		return nil, fmt.Errorf("post-norm error: %w", err)
-	}
-
-	ffOutput, err := l.feedForward.Forward(ctx, normResidual)
-	if err != nil {
-		return nil, fmt.Errorf("feed-forward error: %w", err)
-	}
-
-	// Residual connection
-	output := t.add(residual1, ffOutput)
-
-	return output, nil
-}
-
-// NewMultiHeadAttention creates a new multi-head attention mechanism
-func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {
-	headDim := config.HeadDim
-	if headDim == 0 {
-		headDim = hiddenSize / config.NumHeads
-	}
-
-	return &MultiHeadAttention{
-		config:     config,
-		hiddenSize: hiddenSize,
-		headDim:    headDim,
-		queryWeights: t.randn(hiddenSize, hiddenSize),
-		keyWeights:   t.randn(hiddenSize, hiddenSize),
-		valueWeights: t.randn(hiddenSize, hiddenSize),
-		outputWeights: t.randn(hiddenSize, hiddenSize),
-		bias:         t.zeros(hiddenSize),
-	}
-}
-
-// Forward performs attention computation
-func (a *MultiHeadAttention) Forward(ctx context.Context, query, key, value, mask *Tensor) (*Tensor, error) {
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	default:
-	}
-
-	// Project to Q, K, V
-	Q := t.matmul(query, a.queryWeights)
-	K := t.matmul(key, a.keyWeights)
-	V := t.matmul(value, a.valueWeights)
-
-	// Reshape for multi-head attention
-	batchSize := query.Shape[0]
-	seqLen := query.Shape[1]
-
-	Q = t.reshape(Q, batchSize, seqLen, a.config.NumHeads, a.headDim)
-	K = t.reshape(K, batchSize, seqLen, a.config.NumHeads, a.headDim)
-	V = t.reshape(V, batchSize, seqLen, a.config.NumHeads, a.headDim)
-
-	// Transpose for batched matrix multiplication
-	Q = t.transpose(Q, 0, 2, 1, 3) // [batch, heads, seq_len, head_dim]
-	K = t.transpose(K, 0, 2, 1, 3)
-	V = t.transpose(V, 0, 2, 1, 3)
-
-	// Scaled dot-product attention
-	scores := t.matmul(Q, t.transpose(K, 0, 1, 3, 2))
-	scores = t.scale(scores, 1.0/math.Sqrt(float64(a.headDim)))
-
-	// Apply mask if provided
-	if mask != nil {
-		scores = t.mask(scores, mask)
-	}
-
-	// Softmax
-	weights := t.softmax(scores, -1)
-
-	// Apply attention weights
-	attention := t.matmul(weights, V)
-
-	// Transpose back
-	attention = t.transpose(attention, 0, 2, 1, 3)
-	attention = t.reshape(attention, batchSize, seqLen, a.hiddenSize)
-
-	// Output projection
-	output := t.matmul(attention, a.outputWeights)
-	if a.bias != nil {
-		output = t.add(output, a.bias)
-	}
-
-	return output, nil
-}
-
-// NewFeedForwardNetwork creates a new feed-forward network
-func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {
-	return &FeedForwardNetwork{
-		config:      config,
-		weight1:     t.randn(hiddenSize, config.Intermediate),
-		bias1:       t.zeros(config.Intermediate),
-		weight2:     t.randn(config.Intermediate, hiddenSize),
-		bias2:       t.zeros(hiddenSize),
-		hiddenSize:  hiddenSize,
-		intermediate: config.Intermediate,
-	}
-}
-
-// Forward performs feed-forward computation
-func (ff *FeedForwardNetwork) Forward(ctx context.Context, input *Tensor) (*Tensor, error) {
-	select {
-	case <-ctx.Done():
-		return nil, ctx.Err()
-	default:
-	}
-
-	// First linear transformation
-	hidden := t.matmul(input, ff.weight1)
-	hidden = t.add(hidden, ff.bias1)
-
-	// Activation function (GELU)
-	hidden = t.gelu(hidden)
-
-	// Second linear transformation
-	output := t.matmul(hidden, ff.weight2)
-	output = t.add(output, ff.bias2)
-
-	return output, nil
-}
-
-// NewEmbeddingLayer creates a new embedding layer
-func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {
-	return &EmbeddingLayer{
-		vocabSize:  vocabSize,
-		hiddenSize: hiddenSize,
-		weight:     t.randn(vocabSize, hiddenSize),
-	}
-}
-
-// Forward performs embedding lookup
-func (e *EmbeddingLayer) Forward(input *Tensor) (*Tensor, error) {
-	// Simplified embedding lookup
-	// In practice, this would index the weight matrix
-	return t.matmul(input, e.weight), nil
 }
 
 // NewPositionalEncoding creates positional encoding
 func NewPositionalEncoding(maxSeqLen, hiddenSize int) *PositionalEncoding {
-	encoding := &PositionalEncoding{
-		maxSeqLen:  maxSeqLen,
-		hiddenSize: hiddenSize,
-		encoding:   t.zeros(maxSeqLen, hiddenSize),
-	}
-
-	// Generate sinusoidal positional encoding
+	encoding := make([]float64, maxSeqLen*hiddenSize)
 	for pos := 0; pos < maxSeqLen; pos++ {
-		for i := 0; i < hiddenSize; i += 2 {
-			angle := float64(pos) / math.Pow(10000.0, float64(i)/float64(hiddenSize))
-			
-			if i < hiddenSize {
-				encoding.encoding.Data[pos*hiddenSize+i] = math.Sin(angle)
-			}
-			if i+1 < hiddenSize {
-				encoding.encoding.Data[pos*hiddenSize+i+1] = math.Cos(angle)
+		for i := 0; i < hiddenSize; i++ {
+			if i%2 == 0 {
+				encoding[pos*hiddenSize+i] = math.Sin(float64(pos) / math.Pow(10000.0, float64(i)/float64(hiddenSize)))
+			} else {
+				encoding[pos*hiddenSize+i] = math.Cos(float64(pos) / math.Pow(10000.0, float64(i)/float64(hiddenSize)))
 			}
 		}
 	}
 
-	return encoding
+	return &PositionalEncoding{
+		maxSeqLen:  maxSeqLen,
+		hiddenSize: hiddenSize,
+		encoding:   &Tensor{Data: encoding, Shape: []int{maxSeqLen, hiddenSize}},
+	}
 }
 
-// Forward adds positional encoding to embeddings
-func (pe *PositionalEncoding) Forward(input *Tensor) (*Tensor, error) {
-	// Add positional encoding to input
-	// Simplified implementation
-	return t.add(input, pe.encoding), nil
-}
-
-// NewLayerNorm creates a new layer normalization
+// NewLayerNorm creates layer normalization
 func NewLayerNorm(hiddenSize int, eps float64) *LayerNorm {
 	return &LayerNorm{
-		weight:     t.ones(hiddenSize),
-		bias:       t.zeros(hiddenSize),
+		weight:     &Tensor{Data: make([]float64, hiddenSize), Shape: []int{hiddenSize}},
+		bias:       &Tensor{Data: make([]float64, hiddenSize), Shape: []int{hiddenSize}},
 		eps:        eps,
 		hiddenSize: hiddenSize,
 	}
 }
 
+// Forward performs forward pass through the transformer
+func (t *GLMTransformer) Forward(ctx context.Context, input *Tensor) (*Tensor, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	default:
+	}
+
+	t.mu.RLock()
+	defer t.mu.RUnlock()
+
+	// Embedding lookup
+	hidden := t.embeddings.Forward(ctx, input)
+	if hidden == nil {
+		return nil, fmt.Errorf("embedding forward failed")
+	}
+
+	// Add positional encoding
+	hidden = t.addPositionalEncoding(hidden)
+
+	// Pass through transformer layers
+	for _, layer := range t.layers {
+		var err error
+		hidden, err = layer.Forward(ctx, hidden)
+		if err != nil {
+			return nil, fmt.Errorf("layer forward failed: %w", err)
+		}
+	}
+
+	// Final layer norm
+	hidden = t.layernorm.Forward(ctx, hidden)
+
+	return hidden, nil
+}
+
+// addPositionalEncoding adds positional encoding to input
+func (t *GLMTransformer) addPositionalEncoding(input *Tensor) *Tensor {
+	seqLen := input.Shape[1]
+	if seqLen > t.posEncoding.maxSeqLen {
+		logger.Warn("Sequence length exceeds maximum positional encoding length",
+			zap.Int("seq_len", seqLen),
+			zap.Int("max_seq_len", t.posEncoding.maxSeqLen),
+		)
+		seqLen = t.posEncoding.maxSeqLen
+	}
+
+	output := make([]float64, len(input.Data))
+	copy(output, input.Data)
+
+	// Add positional encoding
+	for i := 0; i < seqLen; i++ {
+		for j := 0; j < t.config.HiddenSize; j++ {
+			output[i*t.config.HiddenSize+j] += t.posEncoding.encoding.Data[i*t.config.HiddenSize+j]
+		}
+	}
+
+	return &Tensor{Data: output, Shape: input.Shape}
+}
+
+// Forward performs forward pass through a transformer layer
+func (l *TransformerLayer) Forward(ctx context.Context, input *Tensor) (*Tensor, error) {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	default:
+	}
+
+	// Self-attention with residual connection
+	attnOutput, err := l.attention.Forward(ctx, input, input, input, nil)
+	if err != nil {
+		return nil, fmt.Errorf("attention forward failed: %w", err)
+	}
+
+	// Add residual connection and layer norm
+	hidden := l.add(input, attnOutput)
+	hidden = l.layernorm1.Forward(ctx, hidden)
+
+	// Feed-forward network with residual connection
+	ffOutput, err := l.feedForward.Forward(ctx, hidden)
+	if err != nil {
+		return nil, fmt.Errorf("feedforward forward failed: %w", err)
+	}
+
+	// Add residual connection and final layer norm
+	hidden = l.add(hidden, ffOutput)
+	hidden = l.layernorm2.Forward(ctx, hidden)
+
+	return hidden, nil
+}
+
+// add performs tensor addition
+func (l *TransformerLayer) add(a, b *Tensor) *Tensor {
+	if len(a.Data) != len(b.Data) {
+		logger.Error("Tensor shape mismatch for addition")
+		return a
+	}
+
+	output := make([]float64, len(a.Data))
+	for i := range a.Data {
+		output[i] = a.Data[i] + b.Data[i]
+	}
+
+	return &Tensor{Data: output, Shape: a.Shape}
+}
+
 // Forward performs layer normalization
-func (ln *LayerNorm) Forward(input *Tensor) (*Tensor, error) {
-	// Simplified layer norm implementation
-	mean := t.mean(input, -1, true)
-	variance := t.variance(input, -1, true)
-	normalized := t.div(t.sub(input, mean), t.sqrt(t.add(variance, ln.eps)))
-	
-	// Scale and shift
-	output := t.mul(normalized, ln.weight)
-	output = t.add(output, ln.bias)
-	
-	return output, nil
-}
-
-// Helper tensor operations (simplified)
-var t = &tensorOps{}
-
-type tensorOps struct{}
-
-func (t *tensorOps) randn(rows, cols int) *Tensor {
-	data := make([]float64, rows*cols)
-	for i := range data {
-		data[i] = float64(i%100) / 100.0 // Simplified random
+func (ln *LayerNorm) Forward(ctx context.Context, input *Tensor) *Tensor {
+	select {
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	default:
 	}
-	return &Tensor{Data: data, Shape: []int{rows, cols}}
-}
 
-func (t *tensorOps) zeros(shape ...int) *Tensor {
-	size := 1
-	for _, s := range shape {
-		size *= s
+	batchSize := input.Shape[0]
+	seqLen := input.Shape[1]
+	hiddenSize := ln.hiddenSize
+
+	output := make([]float64, len(input.Data))
+
+	for b := 0; b < batchSize; b++ {
+		for s := 0; s < seqLen; s++ {
+			offset := b*seqLen*hiddenSize + s*hiddenSize
+
+			// Calculate mean
+			mean := 0.0
+			for i := 0; i < hiddenSize; i++ {
+				mean += input.Data[offset+i]
+			}
+			mean /= float64(hiddenSize)
+
+			// Calculate variance
+			variance := 0.0
+			for i := 0; i < hiddenSize; i++ {
+				diff := input.Data[offset+i] - mean
+				variance += diff * diff
+			}
+			variance /= float64(hiddenSize)
+
+			// Normalize
+			stdDev := math.Sqrt(variance + ln.eps)
+			for i := 0; i < hiddenSize; i++ {
+				normalized := (input.Data[offset+i] - mean) / stdDev
+				output[offset+i] = normalized*ln.weight.Data[i] + ln.bias.Data[i]
+			}
+		}
 	}
-	return &Tensor{Data: make([]float64, size), Shape: shape}
-}
 
-func (t *tensorOps) ones(shape ...int) *Tensor {
-	size := 1
-	for _, s := range shape {
-		size *= s
-	}
-	data := make([]float64, size)
-	for i := range data {
-		data[i] = 1.0
-	}
-	return &Tensor{Data: data, Shape: shape}
-}
-
-func (t *tensorOps) matmul(a, b *Tensor) *Tensor {
-	// Simplified matrix multiplication
-	return &Tensor{Data: []float64{1.0}, Shape: []int{1, 1}}
-}
-
-func (t *tensorOps) add(a, b *Tensor) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: a.Shape}
-}
-
-func (t *tensorOps) sub(a, b *Tensor) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: a.Shape}
-}
-
-func (t *tensorOps) mul(a, b *Tensor) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: a.Shape}
-}
-
-func (t *tensorOps) div(a, b *Tensor) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: a.Shape}
-}
-
-func (t *tensorOps) sqrt(input *Tensor) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: input.Shape}
-}
-
-func (t *tensorOps) scale(input *Tensor, scale float64) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: input.Shape}
-}
-
-func (t *tensorOps) softmax(input *Tensor, dim int) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: input.Shape}
-}
-
-func (t *tensorOps) gelu(input *Tensor) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: input.Shape}
-}
-
-func (t *tensorOps) reshape(input *Tensor, shape ...int) *Tensor {
-	return &Tensor{Data: input.Data, Shape: shape}
-}
-
-func (t *tensorOps) transpose(input *Tensor, dims ...int) *Tensor {
-	return &Tensor{Data: input.Data, Shape: input.Shape}
-}
-
-func (t *tensorOps) mask(input *Tensor, mask *Tensor) *Tensor {
-	return input
-}
-
-func (t *tensorOps) mean(input *Tensor, dim int, keepdim bool) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: []int{1}}
-}
-
-func (t *tensorOps) variance(input *Tensor, dim int, keepdim bool) *Tensor {
-	return &Tensor{Data: []float64{1.0}, Shape: []int{1}}
-}
-
-func (t *transformer) meanActivation(tensor *Tensor) float64 {
-	if len(tensor.Data) == 0 {
-		return 0.0
-	}
-	sum := 0.0
-	for _, v := range tensor.Data {
-		sum += v
-	}
-	return sum / float64(len(tensor.Data))
+	return &Tensor{Data: output, Shape: input.Shape}
 }

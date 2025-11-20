@@ -1,0 +1,698 @@
+{
+  "linter_report_version": 4,
+  "modules": [
+    {
+      "module_path": "E:\\vertikon\\.templates\\mcp-hulk",
+      "module_name": "github.com/vertikon/mcp-hulk",
+      "linter_results": [
+        {
+          "tool": "golangci-lint",
+          "exit_code": 3,
+          "issues": [],
+          "fail_count": 0,
+          "warn_count": 0,
+          "info_count": 0,
+          "raw_log_path": "E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\lint-temp.json"
+        },
+        {
+          "tool": "govet",
+          "exit_code": 1,
+          "issues": [
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/provider.go",
+              "line": 90,
+              "col": 30,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use \u0026TracerProvider{} (value of type *TracerProvider) as \"go.opentelemetry.io/otel/trace\".TracerProvider value in variable declaration: *TracerProvider does not implement \"go.opentelemetry.io/otel/trace\".TracerProvider (missing method tracerProvider)",
+              "snippet": "\nvar _ trace.TracerProvider = \u0026TracerProvider{}\n"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/provider.go",
+              "line": 170,
+              "col": 10,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use t (variable of type *tracer) as \"go.opentelemetry.io/otel/trace\".Tracer value in return statement: *tracer does not implement \"go.opentelemetry.io/otel/trace\".Tracer (missing method tracer)",
+              "snippet": "\t\t}\n\t\treturn t, ok\n\t}()"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go",
+              "line": 161,
+              "col": 23,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use (*recordingSpan)(nil) (value of type *recordingSpan) as ReadWriteSpan value in variable declaration: *recordingSpan does not implement ReadWriteSpan (missing method span)",
+              "snippet": "\nvar _ ReadWriteSpan = (*recordingSpan)(nil)\nvar _ runtimeTracer = (*recordingSpan)(nil)"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go",
+              "line": 692,
+              "col": 9,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use s.tracer.provider (variable of type *TracerProvider) as \"go.opentelemetry.io/otel/trace\".TracerProvider value in return statement: *TracerProvider does not implement \"go.opentelemetry.io/otel/trace\".TracerProvider (missing method tracerProvider)",
+              "snippet": "func (s *recordingSpan) TracerProvider() trace.TracerProvider {\n\treturn s.tracer.provider\n}"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go",
+              "line": 780,
+              "col": 20,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use nonRecordingSpan{} (value of struct type nonRecordingSpan) as \"go.opentelemetry.io/otel/trace\".Span value in variable declaration: nonRecordingSpan does not implement \"go.opentelemetry.io/otel/trace\".Span (missing method span)",
+              "snippet": "\nvar _ trace.Span = nonRecordingSpan{}\n"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go",
+              "line": 811,
+              "col": 74,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use s.tracer.provider (variable of type *TracerProvider) as \"go.opentelemetry.io/otel/trace\".TracerProvider value in return statement: *TracerProvider does not implement \"go.opentelemetry.io/otel/trace\".TracerProvider (missing method tracerProvider)",
+              "snippet": "// that created this span.\nfunc (s nonRecordingSpan) TracerProvider() trace.TracerProvider { return s.tracer.provider }\n"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go",
+              "line": 30,
+              "col": 22,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use \u0026tracer{} (value of type *tracer) as \"go.opentelemetry.io/otel/trace\".Tracer value in variable declaration: *tracer does not implement \"go.opentelemetry.io/otel/trace\".Tracer (missing method tracer)",
+              "snippet": "\nvar _ trace.Tracer = \u0026tracer{}\n"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go",
+              "line": 47,
+              "col": 21,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "impossible type assertion: p.(*recordingSpan)",
+              "snippet": "\tif p := trace.SpanFromContext(ctx); p != nil {\n\t\tif sdkSpan, ok := p.(*recordingSpan); ok {\n\t\t\tsdkSpan.addChild()"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go",
+              "line": 117,
+              "col": 10,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use tr.newNonRecordingSpan(sc) (value of struct type nonRecordingSpan) as \"go.opentelemetry.io/otel/trace\".Span value in return statement: nonRecordingSpan does not implement \"go.opentelemetry.io/otel/trace\".Span (missing method span)",
+              "snippet": "\tif !isRecording(samplingResult) {\n\t\treturn tr.newNonRecordingSpan(sc)\n\t}"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go",
+              "line": 119,
+              "col": 9,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use tr.newRecordingSpan(psc, sc, name, samplingResult, config) (value of type *recordingSpan) as \"go.opentelemetry.io/otel/trace\".Span value in return statement: *recordingSpan does not implement \"go.opentelemetry.io/otel/trace\".Span (missing method span)",
+              "snippet": "\t}\n\treturn tr.newRecordingSpan(psc, sc, name, samplingResult, config)\n}"
+            },
+            {
+              "tool": "govet",
+              "file": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go",
+              "line": 119,
+              "col": 9,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "too many errors",
+              "snippet": "\t}\n\treturn tr.newRecordingSpan(psc, sc, name, samplingResult, config)\n}"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/generators/tinygo_generator.go",
+              "line": 488,
+              "col": 3,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use \"project\" (untyped string constant) as zap.Field value in argument to g.logger.Info",
+              "snippet": "\tg.logger.Info(\"MCP Go Premium project post-processing completed\",\n\t\t\"project\", req.Name,\n\t\t\"features\", req.Features)"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/generators/tinygo_generator.go",
+              "line": 488,
+              "col": 14,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use req.Name (variable of type string) as zap.Field value in argument to g.logger.Info",
+              "snippet": "\tg.logger.Info(\"MCP Go Premium project post-processing completed\",\n\t\t\"project\", req.Name,\n\t\t\"features\", req.Features)"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/generators/tinygo_generator.go",
+              "line": 489,
+              "col": 3,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use \"features\" (untyped string constant) as zap.Field value in argument to g.logger.Info",
+              "snippet": "\t\t\"project\", req.Name,\n\t\t\"features\", req.Features)\n"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/generators/tinygo_generator.go",
+              "line": 489,
+              "col": 15,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use req.Features (variable of type []string) as zap.Field value in argument to g.logger.Info",
+              "snippet": "\t\t\"project\", req.Name,\n\t\t\"features\", req.Features)\n"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/generators/rust_generator.go",
+              "line": 5,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "\"path/filepath\" imported and not used",
+              "snippet": "\t\"fmt\"\n\t\"path/filepath\"\n)"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/registry/mcp_registry.go",
+              "line": 4,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "\"context\" imported and not used",
+              "snippet": "import (\n\t\"context\"\n\t\"encoding/json\""
+            },
+            {
+              "tool": "govet",
+              "file": "internal/mcp/registry/template_validator.go",
+              "line": 9,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "\"time\" imported and not used",
+              "snippet": "\t\"strings\"\n\t\"time\"\n"
+            },
+            {
+              "tool": "govet",
+              "file": "tools/deployers/hybrid_deployer.go",
+              "line": 10,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "\"github.com/vertikon/mcp-hulk/internal/infrastructure/cloud/kubernetes\" imported and not used",
+              "snippet": "\n\t\"github.com/vertikon/mcp-hulk/internal/infrastructure/cloud/kubernetes\"\n\t\"github.com/vertikon/mcp-hulk/pkg/logger\""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: cmd/tools-validator/main.go",
+              "line": 60,
+              "col": 4,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "unknown field StrictMode in struct literal of type \"github.com/vertikon/mcp-hulk/tools/validators\".ConfigValidateRequest",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/core/crush/memory_optimizer.go",
+              "line": 31,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "PolicyLRU redeclared in this block",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/ai/knowledge/indexer_test.go",
+              "line": 68,
+              "col": 60,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "not enough arguments in call to NewIndexer",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/core/transformer/positional_encoding.go",
+              "line": 57,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "RotaryEmbeddings redeclared in this block",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/domain/services/ai_domain_service.go",
+              "line": 33,
+              "col": 17,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "context.documents undefined (type *entities.KnowledgeContext has no field or method documents, but does have method Documents)",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "internal/domain/value_objects/validation_rule.go",
+              "line": 69,
+              "col": 22,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "non-constant format string in call to fmt.Errorf",
+              "snippet": "\t\tif value == nil || value == \"\" {\n\t\t\treturn fmt.Errorf(v.message)\n\t\t}"
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/infrastructure/compute/serverless/cloud_functions.go",
+              "line": 14,
+              "col": 46,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "undefined: FunctionConfig",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/infrastructure/persistence/relational/postgres_knowledge_repository.go",
+              "line": 87,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "declared and not used: knowledge",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/interfaces/cli/root.go",
+              "line": 42,
+              "col": 21,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "undefined: analytics",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/core/state/distributed_store.go",
+              "line": 543,
+              "col": 22,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "invalid operation: cannot take address of dss.stats.LockWaitTime.Nanoseconds() (value of type int64)",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/mcp/generators/tinygo_generator.go",
+              "line": 488,
+              "col": 3,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use \"project\" (untyped string constant) as zap.Field value in argument to g.logger.Info",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/mcp/registry/mcp_registry.go",
+              "line": 4,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "\"context\" imported and not used",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/encryption_manager.go",
+              "line": 56,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "Manager redeclared in this block",
+              "snippet": "// Manager implements EncryptionManager\ntype Manager struct {\n\tkeyManager KeyManager"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/certificate_manager.go",
+              "line": 42,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "other declaration of Manager",
+              "snippet": "// Manager implements CertificateManager\ntype Manager struct {\n\ttlsCert      *tls.Certificate"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/encryption_manager.go",
+              "line": 64,
+              "col": 3,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "unknown field keyManager in struct literal of type Manager",
+              "snippet": "\treturn \u0026Manager{\n\t\tkeyManager: keyManager,\n\t\tlogger:     logger.WithContext(nil),"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/encryption_manager.go",
+              "line": 71,
+              "col": 16,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "m.keyManager undefined (type *Manager has no field or method keyManager)",
+              "snippet": "func (m *Manager) Encrypt(plaintext []byte) ([]byte, error) {\n\tkey, err := m.keyManager.GetEncryptionKey()\n\tif err != nil {"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/encryption_manager.go",
+              "line": 81,
+              "col": 16,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "m.keyManager undefined (type *Manager has no field or method keyManager)",
+              "snippet": "func (m *Manager) Decrypt(ciphertext []byte) ([]byte, error) {\n\tkey, err := m.keyManager.GetEncryptionKey()\n\tif err != nil {"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 52,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "Manager redeclared in this block",
+              "snippet": "// Manager implements KeyManager\ntype Manager struct {\n\tencryptionKey []byte"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/certificate_manager.go",
+              "line": 42,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "other declaration of Manager",
+              "snippet": "// Manager implements CertificateManager\ntype Manager struct {\n\ttlsCert      *tls.Certificate"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 72,
+              "col": 3,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "unknown field keyVersion in struct literal of type Manager",
+              "snippet": "\tkm := \u0026Manager{\n\t\tkeyVersion:  \"v1\",\n\t\trotationTTL: config.RotationTTL,"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 82,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "km.encryptionKey undefined (type *Manager has no field or method encryptionKey)",
+              "snippet": "\t} else {\n\t\tkm.encryptionKey = key\n\t}"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 96,
+              "col": 4,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "m.mu undefined (type *Manager has no field or method mu)",
+              "snippet": "func (m *Manager) GetEncryptionKey() ([]byte, error) {\n\tm.mu.RLock()\n\tdefer m.mu.RUnlock()"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 97,
+              "col": 10,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "m.mu undefined (type *Manager has no field or method mu)",
+              "snippet": "\tm.mu.RLock()\n\tdefer m.mu.RUnlock()\n"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 99,
+              "col": 7,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "m.encryptionKey undefined (type *Manager has no field or method encryptionKey)",
+              "snippet": "\n\tif m.encryptionKey == nil {\n\t\treturn nil, ErrKeyNotFound"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/security/encryption/key_manager.go",
+              "line": 99,
+              "col": 7,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "too many errors",
+              "snippet": "\n\tif m.encryptionKey == nil {\n\t\treturn nil, ErrKeyNotFound"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/services/policies/access_policy.go",
+              "line": 6,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "\"time\" imported and not used",
+              "snippet": "\t\"fmt\"\n\t\"time\"\n)"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 236,
+              "col": 10,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "not enough return values",
+              "snippet": "\tcase \"local_greater\":\n\t\treturn r.createResolvedState(conflict.LocalState, conflict.RemoteState, \"vector-clock-local\")\n\tcase \"remote_greater\":"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 238,
+              "col": 10,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "not enough return values",
+              "snippet": "\tcase \"remote_greater\":\n\t\treturn r.createResolvedState(conflict.RemoteState, conflict.LocalState, \"vector-clock-remote\")\n\tcase \"concurrent\":"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 251,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "declared and not used: localTime",
+              "snippet": "\t// CRDT LWW uses timestamps for conflict resolution\n\tlocalTime := r.getStateTimestamp(conflict.LocalState)\n\tremoteTime := r.getStateTimestamp(conflict.RemoteState)"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 252,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "declared and not used: remoteTime",
+              "snippet": "\tlocalTime := r.getStateTimestamp(conflict.LocalState)\n\tremoteTime := r.getStateTimestamp(conflict.RemoteState)\n"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 283,
+              "col": 51,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "too many arguments in call to r.isMergeableValue",
+              "snippet": "\t// Check if values are mergeable\n\tif r.isMergeableValue(conflict.LocalState.Value, conflict.RemoteState.Value) {\n\t\tmergedValue, err := r.mergeValues(conflict.LocalState.Value, conflict.RemoteState.Value)"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 396,
+              "col": 9,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "v declared and not used",
+              "snippet": "\t// Check if value is a type that can be merged\n\tswitch v := value.(type) {\n\tcase map[string]interface{}:"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 415,
+              "col": 13,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "r.mergeMaps undefined (type map[string]interface{} has no field or method mergeMaps)",
+              "snippet": "\t\tif r, ok := remote.(map[string]interface{}); ok {\n\t\t\treturn r.mergeMaps(l, r), nil\n\t\t}"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 419,
+              "col": 13,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "r.mergeArrays undefined (type []interface{} has no field or method mergeArrays)",
+              "snippet": "\t\tif r, ok := remote.([]interface{}); ok {\n\t\t\treturn r.mergeArrays(l, r), nil\n\t\t}"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 516,
+              "col": 35,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cannot use localTS (variable of struct type time.Time) as uint64 value in argument to max",
+              "snippet": "\tmerged[\"remote_timestamp\"] = remoteTS\n\tmerged[\"winner_timestamp\"] = max(localTS, remoteTS)\n"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 622,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "max redeclared in this block",
+              "snippet": "\nfunc max(a, b time.Time) time.Time {\n\tif a.After(b) {"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 615,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "other declaration of max",
+              "snippet": "// Helper functions\nfunc max(a, b uint64) uint64 {\n\tif a \u003e b {"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/store/conflict_resolver.go",
+              "line": 516,
+              "col": 35,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "too many errors",
+              "snippet": "\tmerged[\"remote_timestamp\"] = remoteTS\n\tmerged[\"winner_timestamp\"] = max(localTS, remoteTS)\n"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/events/event_replay.go",
+              "line": 249,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "declared and not used: snapshot",
+              "snippet": "\t// Get snapshot\n\tsnapshot, err := er.store.GetSnapshot(ctx, aggregateID)\n\tif err != nil {"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/events/event_replay.go",
+              "line": 290,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "declared and not used: events",
+              "snippet": "\t// Get all events up to target version\n\tevents, err := er.store.GetEvents(ctx, aggregateID, 1, targetVersion)\n\tif err != nil {"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/events/event_versioning.go",
+              "line": 140,
+              "col": 4,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "invalid operation: cannot call copy (variable of struct type VersionInfo): VersionInfo is not a function",
+              "snippet": "\t\t\tcopy.VersionHistory = make([]VersionHistoryEntry, len(versionInfo.VersionHistory))\n\t\t\tcopy(versionInfo.VersionHistory, copy.VersionHistory)\n\t\t}"
+            },
+            {
+              "tool": "govet",
+              "file": "internal/state/events/event_versioning.go",
+              "line": 216,
+              "col": 30,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "ev.resolveVersionConflict undefined (type *EventVersioningImpl has no field or method resolveVersionConflict, but does have method ResolveVersionConflict)",
+              "snippet": "\t\t// Resolve conflict\n\t\tresolvedVersion, err := ev.resolveVersionConflict(ctx, conflict)\n\t\tif err != nil {"
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/state/cache/cache_coherency.go",
+              "line": 162,
+              "col": 11,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "cm.cache.Delete undefined (type *StateCache is pointer to interface, not interface)",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/state/store/conflict_resolver.go",
+              "line": 622,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "max redeclared in this block",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/state/events/event_replay.go",
+              "line": 249,
+              "col": 2,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "declared and not used: snapshot",
+              "snippet": ""
+            },
+            {
+              "tool": "govet",
+              "file": "vet.exe: internal/security/encryption/encryption_manager.go",
+              "line": 56,
+              "col": 6,
+              "code": "govet",
+              "severity": "FAIL",
+              "message": "Manager redeclared in this block",
+              "snippet": ""
+            }
+          ],
+          "fail_count": 65,
+          "warn_count": 0,
+          "info_count": 0,
+          "raw_log_path": "E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\govet.txt"
+        },
+        {
+          "tool": "staticcheck",
+          "exit_code": 1,
+          "issues": null,
+          "fail_count": 0,
+          "warn_count": 0,
+          "info_count": 0,
+          "raw_log_path": "E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\staticcheck.txt"
+        }
+      ],
+      "total_fail": 65,
+      "total_warn": 0,
+      "total_info": 0,
+      "status": "FAIL"
+    }
+  ],
+  "timestamp": "2025-11-18 22:43:06",
+  "total_fail": 65,
+  "total_info": 0,
+  "total_modules": 1,
+  "total_warn": 0
+}

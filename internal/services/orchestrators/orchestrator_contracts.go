@@ -19,11 +19,11 @@ type OrchestrationResult struct {
 
 // OrchestrationStep represents a step in an orchestration
 type OrchestrationStep struct {
-	Name      string
-	Status    string // "pending", "running", "completed", "failed"
-	Error     error
-	Duration  string
-	Metadata  map[string]interface{}
+	Name     string
+	Status   string // "pending", "running", "completed", "failed"
+	Error    error
+	Duration string
+	Metadata map[string]interface{}
 }
 
 // BaseOrchestrator provides common functionality for orchestrators
@@ -72,4 +72,3 @@ func (o *BaseOrchestrator) Context() context.Context {
 func (o *BaseOrchestrator) Result() *OrchestrationResult {
 	return o.result
 }
-

@@ -122,4 +122,3 @@ func (f *MCPFacade) get(ctx context.Context, params map[string]interface{}) (int
 		Data:    mcp,
 	}, nil
 }
-

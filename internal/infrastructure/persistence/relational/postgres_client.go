@@ -45,12 +45,12 @@ type PostgresClient interface {
 
 // postgresClient implements PostgresClient
 type postgresClient struct {
-	dsn      string
-	pool     *pgxpool.Pool
-	logger   *zap.Logger
-	connected bool
-	maxConns  int
-	minConns  int
+	dsn             string
+	pool            *pgxpool.Pool
+	logger          *zap.Logger
+	connected       bool
+	maxConns        int
+	minConns        int
 	maxConnLifetime time.Duration
 	maxConnIdleTime time.Duration
 }
@@ -317,4 +317,3 @@ func HealthCheck(ctx context.Context, client PostgresClient) error {
 
 	return nil
 }
-

@@ -85,7 +85,7 @@ func (uc *ConsolidateMemoryUseCase) Execute(ctx context.Context, input interface
 		semanticMem := &entities.SemanticMemory{
 			Memory: mem.Memory,
 		}
-		
+
 		if err := uc.memoryStore.SaveSemantic(ctx, semanticMem); err != nil {
 			continue
 		}
@@ -97,4 +97,3 @@ func (uc *ConsolidateMemoryUseCase) Execute(ctx context.Context, input interface
 		Count:        consolidatedCount,
 	}, nil
 }
-

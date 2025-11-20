@@ -15,9 +15,9 @@ import (
 // MCPOrchestrator orchestrates MCP-related operations across multiple modules
 type MCPOrchestrator struct {
 	*BaseOrchestrator
-	mcpRepo      repositories.MCPRepository
-	generator    generators.Generator
-	logger       *zap.Logger
+	mcpRepo   repositories.MCPRepository
+	generator generators.Generator
+	logger    *zap.Logger
 }
 
 // NewMCPOrchestrator creates a new MCP orchestrator
@@ -152,7 +152,7 @@ func (o *MCPOrchestrator) validateMCP(ctx context.Context, args map[string]inter
 
 	o.result.Success = true
 	o.result.Data = map[string]interface{}{
-		"valid": true,
+		"valid":  true,
 		"mcp_id": mcpID,
 	}
 	return o.result, nil
@@ -193,4 +193,3 @@ func (o *MCPOrchestrator) deployMCP(ctx context.Context, args map[string]interfa
 	}
 	return o.result, nil
 }
-

@@ -79,4 +79,3 @@ func (f *KnowledgeFacade) retrieve(ctx context.Context, params map[string]interf
 		Data:    knowledgeCtx.Results[0],
 	}, nil
 }
-

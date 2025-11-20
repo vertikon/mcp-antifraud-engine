@@ -1,1 +1,5 @@
-# Distribuidor de tarefas
+// Package distributed
+// Distribuidor de tarefas
+package distributed
+
+// TODO: Implement functionality

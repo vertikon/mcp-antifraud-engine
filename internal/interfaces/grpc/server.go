@@ -17,15 +17,15 @@ import (
 
 // ServerConfig holds configuration for gRPC server
 type ServerConfig struct {
-	Port            int           `json:"port"`
-	Host            string        `json:"host"`
-	MaxRecvMsgSize  int           `json:"max_recv_msg_size"`  // in bytes
-	MaxSendMsgSize  int           `json:"max_send_msg_size"`   // in bytes
-	EnableReflection bool         `json:"enable_reflection"`
-	EnableAuth      bool          `json:"enable_auth"`
-	EnableLogging   bool          `json:"enable_logging"`
-	EnableRateLimit bool          `json:"enable_rate_limit"`
-	KeepAlive       KeepAliveConfig `json:"keep_alive"`
+	Port             int             `json:"port"`
+	Host             string          `json:"host"`
+	MaxRecvMsgSize   int             `json:"max_recv_msg_size"` // in bytes
+	MaxSendMsgSize   int             `json:"max_send_msg_size"` // in bytes
+	EnableReflection bool            `json:"enable_reflection"`
+	EnableAuth       bool            `json:"enable_auth"`
+	EnableLogging    bool            `json:"enable_logging"`
+	EnableRateLimit  bool            `json:"enable_rate_limit"`
+	KeepAlive        KeepAliveConfig `json:"keep_alive"`
 }
 
 // KeepAliveConfig holds keepalive configuration
@@ -38,14 +38,14 @@ type KeepAliveConfig struct {
 // DefaultServerConfig returns default server configuration
 func DefaultServerConfig() *ServerConfig {
 	return &ServerConfig{
-		Port:              50051,
-		Host:              "0.0.0.0",
-		MaxRecvMsgSize:    4 * 1024 * 1024, // 4MB
-		MaxSendMsgSize:    4 * 1024 * 1024, // 4MB
-		EnableReflection:  true,
-		EnableAuth:        false,
-		EnableLogging:     true,
-		EnableRateLimit:   true,
+		Port:             50051,
+		Host:             "0.0.0.0",
+		MaxRecvMsgSize:   4 * 1024 * 1024, // 4MB
+		MaxSendMsgSize:   4 * 1024 * 1024, // 4MB
+		EnableReflection: true,
+		EnableAuth:       false,
+		EnableLogging:    true,
+		EnableRateLimit:  true,
 		KeepAlive: KeepAliveConfig{
 			Time:                30 * time.Second,
 			Timeout:             5 * time.Second,
@@ -171,4 +171,3 @@ func (s *Server) GetServer() *grpc.Server {
 func (s *Server) GetConfig() *ServerConfig {
 	return s.config
 }
-

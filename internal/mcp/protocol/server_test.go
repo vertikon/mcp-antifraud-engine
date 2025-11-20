@@ -334,4 +334,3 @@ func TestMCPServer_ConcurrentAccess(t *testing.T) {
 		t.Fatal("GetCapabilities() returned nil")
 	}
 }
-

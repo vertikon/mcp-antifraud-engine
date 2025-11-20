@@ -217,19 +217,33 @@ func (s *MCPAppService) GenerateMCP(ctx context.Context, req *dtos.GenerateMCPRe
 	)
 
 	// Extract stack from parameters or use default
-	stack := "go"
+	stack := "go-premium"
 	if req.Parameters != nil {
 		if s, ok := req.Parameters["stack"].(string); ok && s != "" {
 			stack = s
 		}
 	}
 
+	// Extract name from parameters or use template ID
+	name := req.TemplateID
+	if req.Parameters != nil {
+		if n, ok := req.Parameters["name"].(string); ok && n != "" {
+			name = n
+		}
+	}
+
+	// Extract output path or use default
+	outputPath := req.OutputPath
+	if outputPath == "" {
+		outputPath = "."
+	}
+
 	// Create generation request
-	genReq := &generators.GenerateRequest{
-		TemplateID: req.TemplateID,
-		Stack:      stack,
-		OutputPath: req.OutputPath,
-		Parameters: req.Parameters,
+	genReq := generators.GenerateRequest{
+		Name:   name,
+		Path:   outputPath,
+		Stack:  stack,
+		Config: req.Parameters,
 	}
 
 	// Generate MCP
@@ -242,14 +256,10 @@ func (s *MCPAppService) GenerateMCP(ctx context.Context, req *dtos.GenerateMCPRe
 		return nil, fmt.Errorf("failed to generate MCP: %w", err)
 	}
 
-	// Extract job ID from result (if available)
+	// Extract job ID from result path
 	jobID := fmt.Sprintf("job-%d", time.Now().Unix())
-	if result != nil {
-		if m, ok := result.(map[string]interface{}); ok {
-			if j, ok := m["job_id"].(string); ok {
-				jobID = j
-			}
-		}
+	if result != nil && result.Path != "" {
+		jobID = fmt.Sprintf("job-%s", result.Path)
 	}
 
 	s.logger.Info("MCP generation initiated", zap.String("job_id", jobID))

@@ -1,1 +1,5 @@
-# Função: Analytics de custos
+// Package analytics
+// Função: Analytics de custos
+package analytics
+
+// TODO: Implement functionality

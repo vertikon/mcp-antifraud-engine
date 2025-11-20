@@ -175,7 +175,10 @@ func (c *natsJetStreamClient) CreateStream(ctx context.Context, config *StreamCo
 
 	_, err := c.js.AddStream(streamConfig)
 	if err != nil {
-		if err == nats.ErrStreamNameExist {
+		// Check if stream already exists
+		errMsg := err.Error()
+		if err == nats.ErrStreamNameAlreadyInUse ||
+			(errMsg != "" && (errMsg == "stream name already in use" || errMsg == "stream name already exists")) {
 			logger.Debug("Stream already exists", zap.String("stream", config.Name))
 			return nil
 		}

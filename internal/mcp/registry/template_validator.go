@@ -7,6 +7,7 @@ import (
 	"regexp"
 	"strings"
 
+	"github.com/vertikon/mcp-hulk/internal/mcp/validators"
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
 	"gopkg.in/yaml.v3"
@@ -20,20 +21,13 @@ type TemplateValidator struct {
 // NewTemplateValidator creates a new template validator
 func NewTemplateValidator() *TemplateValidator {
 	return &TemplateValidator{
-		logger: logger.GetLogger(),
+		logger: logger.Get(),
 	}
 }
 
-// ValidationResult represents the result of template validation
-type ValidationResult struct {
-	Valid  bool     `json:"valid"`
-	Errors []string `json:"errors"`
-	Warnings []string `json:"warnings"`
-}
-
 // ValidateTemplate validates a complete template directory
-func (tv *TemplateValidator) ValidateTemplate(templatePath string) *ValidationResult {
-	result := &ValidationResult{
+func (tv *TemplateValidator) ValidateTemplate(templatePath string) *validators.ValidationResult {
+	result := &validators.ValidationResult{
 		Valid:    true,
 		Errors:   []string{},
 		Warnings: []string{},
@@ -41,7 +35,7 @@ func (tv *TemplateValidator) ValidateTemplate(templatePath string) *ValidationRe
 
 	// Check if directory exists
 	if _, err := os.Stat(templatePath); os.IsNotExist(err) {
-		result.AddError(fmt.Sprintf("Template directory does not exist: %s", templatePath))
+		result.Errors = append(result.Errors, fmt.Sprintf("Template directory does not exist: %s", templatePath))
 		return result
 	}
 
@@ -58,7 +52,7 @@ func (tv *TemplateValidator) ValidateTemplate(templatePath string) *ValidationRe
 	// Load manifest to get file list
 	manifest, err := tv.loadManifest(manifestPath)
 	if err != nil {
-		result.AddError(fmt.Sprintf("Failed to load manifest: %v", err))
+		result.Errors = append(result.Errors, fmt.Sprintf("Failed to load manifest: %v", err))
 		result.Valid = false
 		return result
 	}
@@ -77,23 +71,23 @@ func (tv *TemplateValidator) ValidateTemplate(templatePath string) *ValidationRe
 }
 
 // validateManifest validates the manifest.yaml file
-func (tv *TemplateValidator) validateManifest(manifestPath string, result *ValidationResult) {
+func (tv *TemplateValidator) validateManifest(manifestPath string, result *validators.ValidationResult) {
 	// Check if manifest exists
 	if _, err := os.Stat(manifestPath); os.IsNotExist(err) {
-		result.AddError("manifest.yaml is required")
+		result.Errors = append(result.Errors, "manifest.yaml is required")
 		return
 	}
 
 	// Try to parse YAML
 	data, err := os.ReadFile(manifestPath)
 	if err != nil {
-		result.AddError(fmt.Sprintf("Failed to read manifest.yaml: %v", err))
+		result.Errors = append(result.Errors, fmt.Sprintf("Failed to read manifest.yaml: %v", err))
 		return
 	}
 
 	var manifest map[string]interface{}
 	if err := yaml.Unmarshal(data, &manifest); err != nil {
-		result.AddError(fmt.Sprintf("Invalid YAML in manifest.yaml: %v", err))
+		result.Errors = append(result.Errors, fmt.Sprintf("Invalid YAML in manifest.yaml: %v", err))
 		return
 	}
 
@@ -101,21 +95,21 @@ func (tv *TemplateValidator) validateManifest(manifestPath string, result *Valid
 	requiredFields := []string{"name", "stack", "version"}
 	for _, field := range requiredFields {
 		if _, exists := manifest[field]; !exists {
-			result.AddError(fmt.Sprintf("Required field '%s' missing in manifest.yaml", field))
+			result.Errors = append(result.Errors, fmt.Sprintf("Required field '%s' missing in manifest.yaml", field))
 		}
 	}
 
 	// Validate name format
 	if name, ok := manifest["name"].(string); ok {
 		if !regexp.MustCompile(`^[a-z0-9-]+$`).MatchString(name) {
-			result.AddError("Template name must contain only lowercase letters, numbers, and hyphens")
+			result.Errors = append(result.Errors, "Template name must contain only lowercase letters, numbers, and hyphens")
 		}
 	}
 
 	// Validate version format
 	if version, ok := manifest["version"].(string); ok {
 		if !regexp.MustCompile(`^\d+\.\d+\.\d+$`).MatchString(version) {
-			result.AddWarning("Version should follow semantic versioning (x.y.z)")
+			result.Warnings = append(result.Warnings, "Version should follow semantic versioning (x.y.z)")
 		}
 	}
 }
@@ -136,29 +130,29 @@ func (tv *TemplateValidator) loadManifest(manifestPath string) (map[string]inter
 }
 
 // validateTemplateFiles validates that all files listed in manifest exist
-func (tv *TemplateValidator) validateTemplateFiles(templatePath string, manifest map[string]interface{}, result *ValidationResult) {
+func (tv *TemplateValidator) validateTemplateFiles(templatePath string, manifest map[string]interface{}, result *validators.ValidationResult) {
 	files, ok := manifest["files"].([]interface{})
 	if !ok {
-		result.AddError("Files list is required in manifest.yaml")
+		result.Errors = append(result.Errors, "Files list is required in manifest.yaml")
 		return
 	}
 
 	for _, file := range files {
 		filename, ok := file.(string)
 		if !ok {
-			result.AddError("All files in manifest must be strings")
+			result.Errors = append(result.Errors, "All files in manifest must be strings")
 			continue
 		}
 
 		fullPath := filepath.Join(templatePath, filename)
 		if _, err := os.Stat(fullPath); os.IsNotExist(err) {
-			result.AddError(fmt.Sprintf("File listed in manifest does not exist: %s", filename))
+			result.Errors = append(result.Errors, fmt.Sprintf("File listed in manifest does not exist: %s", filename))
 		}
 	}
 }
 
 // validateRequiredFiles checks for required files based on stack type
-func (tv *TemplateValidator) validateRequiredFiles(templatePath string, manifest map[string]interface{}, result *ValidationResult) {
+func (tv *TemplateValidator) validateRequiredFiles(templatePath string, manifest map[string]interface{}, result *validators.ValidationResult) {
 	stack, _ := manifest["stack"].(string)
 
 	switch stack {
@@ -166,7 +160,7 @@ func (tv *TemplateValidator) validateRequiredFiles(templatePath string, manifest
 		requiredFiles := []string{"go.mod.tmpl"}
 		for _, file := range requiredFiles {
 			if _, err := os.Stat(filepath.Join(templatePath, file)); os.IsNotExist(err) {
-				result.AddError(fmt.Sprintf("Go templates must include: %s", file))
+				result.Errors = append(result.Errors, fmt.Sprintf("Go templates must include: %s", file))
 			}
 		}
 
@@ -174,7 +168,7 @@ func (tv *TemplateValidator) validateRequiredFiles(templatePath string, manifest
 		requiredFiles := []string{"package.json.tmpl"}
 		for _, file := range requiredFiles {
 			if _, err := os.Stat(filepath.Join(templatePath, file)); os.IsNotExist(err) {
-				result.AddError(fmt.Sprintf("Web templates must include: %s", file))
+				result.Errors = append(result.Errors, fmt.Sprintf("Web templates must include: %s", file))
 			}
 		}
 
@@ -182,7 +176,7 @@ func (tv *TemplateValidator) validateRequiredFiles(templatePath string, manifest
 		requiredFiles := []string{"Cargo.toml.tmpl"}
 		for _, file := range requiredFiles {
 			if _, err := os.Stat(filepath.Join(templatePath, file)); os.IsNotExist(err) {
-				result.AddError(fmt.Sprintf("WASM templates must include: %s", file))
+				result.Errors = append(result.Errors, fmt.Sprintf("WASM templates must include: %s", file))
 			}
 		}
 
@@ -190,22 +184,22 @@ func (tv *TemplateValidator) validateRequiredFiles(templatePath string, manifest
 		requiredFiles := []string{"go.mod.tmpl"}
 		for _, file := range requiredFiles {
 			if _, err := os.Stat(filepath.Join(templatePath, file)); os.IsNotExist(err) {
-				result.AddError(fmt.Sprintf("TinyGo templates must include: %s", file))
+				result.Errors = append(result.Errors, fmt.Sprintf("TinyGo templates must include: %s", file))
 			}
 		}
 	}
 
 	// All templates should have README
 	if _, err := os.Stat(filepath.Join(templatePath, "README.md.tmpl")); os.IsNotExist(err) {
-		result.AddWarning("Templates should include README.md.tmpl")
+		result.Warnings = append(result.Warnings, "Templates should include README.md.tmpl")
 	}
 }
 
 // validatePlaceholders checks for valid placeholder usage in template files
-func (tv *TemplateValidator) validatePlaceholders(templatePath string, manifest map[string]interface{}, result *ValidationResult) {
+func (tv *TemplateValidator) validatePlaceholders(templatePath string, manifest map[string]interface{}, result *validators.ValidationResult) {
 	placeholders, ok := manifest["placeholders"].([]interface{})
 	if !ok {
-		result.AddWarning("No placeholders defined in manifest")
+		result.Warnings = append(result.Warnings, "No placeholders defined in manifest")
 		return
 	}
 
@@ -220,7 +214,7 @@ func (tv *TemplateValidator) validatePlaceholders(templatePath string, manifest 
 	requiredPlaceholders := []string{"Name", "Version"}
 	for _, req := range requiredPlaceholders {
 		if !placeholderSet[req] {
-			result.AddError(fmt.Sprintf("Required placeholder '%s' is missing", req))
+			result.Errors = append(result.Errors, fmt.Sprintf("Required placeholder '%s' is missing", req))
 		}
 	}
 
@@ -238,19 +232,19 @@ func (tv *TemplateValidator) validatePlaceholders(templatePath string, manifest 
 	})
 
 	if err != nil {
-		result.AddWarning(fmt.Sprintf("Failed to scan templates for placeholders: %v", err))
+		result.Warnings = append(result.Warnings, fmt.Sprintf("Failed to scan templates for placeholders: %v", err))
 	}
 }
 
 // validateFilePlaceholders checks placeholder usage in a single template file
-func (tv *TemplateValidator) validateFilePlaceholders(filePath string, allowedPlaceholders map[string]bool, result *ValidationResult) {
+func (tv *TemplateValidator) validateFilePlaceholders(filePath string, allowedPlaceholders map[string]bool, result *validators.ValidationResult) {
 	data, err := os.ReadFile(filePath)
 	if err != nil {
 		return
 	}
 
 	content := string(data)
-	
+
 	// Find all placeholders using regex pattern
 	placeholderRegex := regexp.MustCompile(`\{\{\s*\.\s*([A-Za-z][A-Za-z0-9_]*)\s*\}\}`)
 	matches := placeholderRegex.FindAllStringSubmatch(content, -1)
@@ -259,25 +253,15 @@ func (tv *TemplateValidator) validateFilePlaceholders(filePath string, allowedPl
 		if len(match) > 1 {
 			placeholder := match[1]
 			if !allowedPlaceholders[placeholder] {
-				result.AddWarning(fmt.Sprintf("Undeclared placeholder '%s' found in %s", placeholder, filepath.Base(filePath)))
+				result.Warnings = append(result.Warnings, fmt.Sprintf("Undeclared placeholder '%s' found in %s", placeholder, filepath.Base(filePath)))
 			}
 		}
 	}
 }
 
-// AddError adds an error to the validation result
-func (vr *ValidationResult) AddError(error string) {
-	vr.Errors = append(vr.Errors, error)
-}
-
-// AddWarning adds a warning to the validation result
-func (vr *ValidationResult) AddWarning(warning string) {
-	vr.Warnings = append(vr.Warnings, warning)
-}
-
 // ValidateAllTemplates validates all templates in the base directory
-func (tv *TemplateValidator) ValidateAllTemplates(basePath string) map[string]*ValidationResult {
-	results := make(map[string]*ValidationResult)
+func (tv *TemplateValidator) ValidateAllTemplates(basePath string) map[string]*validators.ValidationResult {
+	results := make(map[string]*validators.ValidationResult)
 
 	// Find all template directories (those with manifest.yaml)
 	err := filepath.Walk(basePath, func(path string, info os.FileInfo, err error) error {
@@ -288,7 +272,7 @@ func (tv *TemplateValidator) ValidateAllTemplates(basePath string) map[string]*V
 		if !info.IsDir() && info.Name() == "manifest.yaml" {
 			templateDir := filepath.Dir(path)
 			templateName := filepath.Base(templateDir)
-			
+
 			results[templateName] = tv.ValidateTemplate(templateDir)
 		}
 
@@ -298,9 +282,9 @@ func (tv *TemplateValidator) ValidateAllTemplates(basePath string) map[string]*V
 	if err != nil {
 		tv.logger.Error("Failed to walk templates directory", zap.Error(err))
 		// Add a general error result
-		results["general"] = &ValidationResult{
-			Valid:  false,
-			Errors: []string{fmt.Sprintf("Failed to scan templates: %v", err)},
+		results["general"] = &validators.ValidationResult{
+			Valid:    false,
+			Errors:   []string{fmt.Sprintf("Failed to scan templates: %v", err)},
 			Warnings: []string{},
 		}
 	}

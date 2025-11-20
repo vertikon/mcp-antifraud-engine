@@ -1,0 +1,1125 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/provider.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\nvar _ trace.TracerProvider = \u0026TracerProvider{}\n"
+                  },
+                  "startColumn": 30,
+                  "startLine": 90
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use \u0026TracerProvider{} (value of type *TracerProvider) as \"go.opentelemetry.io/otel/trace\".TracerProvider value in variable declaration: *TracerProvider does not implement \"go.opentelemetry.io/otel/trace\".TracerProvider (missing method tracerProvider)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/provider.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\t}\n\t\treturn t, ok\n\t}()"
+                  },
+                  "startColumn": 10,
+                  "startLine": 170
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use t (variable of type *tracer) as \"go.opentelemetry.io/otel/trace\".Tracer value in return statement: *tracer does not implement \"go.opentelemetry.io/otel/trace\".Tracer (missing method tracer)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\nvar _ ReadWriteSpan = (*recordingSpan)(nil)\nvar _ runtimeTracer = (*recordingSpan)(nil)"
+                  },
+                  "startColumn": 23,
+                  "startLine": 161
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use (*recordingSpan)(nil) (value of type *recordingSpan) as ReadWriteSpan value in variable declaration: *recordingSpan does not implement ReadWriteSpan (missing method span)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "func (s *recordingSpan) TracerProvider() trace.TracerProvider {\n\treturn s.tracer.provider\n}"
+                  },
+                  "startColumn": 9,
+                  "startLine": 692
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use s.tracer.provider (variable of type *TracerProvider) as \"go.opentelemetry.io/otel/trace\".TracerProvider value in return statement: *TracerProvider does not implement \"go.opentelemetry.io/otel/trace\".TracerProvider (missing method tracerProvider)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\nvar _ trace.Span = nonRecordingSpan{}\n"
+                  },
+                  "startColumn": 20,
+                  "startLine": 780
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use nonRecordingSpan{} (value of struct type nonRecordingSpan) as \"go.opentelemetry.io/otel/trace\".Span value in variable declaration: nonRecordingSpan does not implement \"go.opentelemetry.io/otel/trace\".Span (missing method span)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/span.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "// that created this span.\nfunc (s nonRecordingSpan) TracerProvider() trace.TracerProvider { return s.tracer.provider }\n"
+                  },
+                  "startColumn": 74,
+                  "startLine": 811
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use s.tracer.provider (variable of type *TracerProvider) as \"go.opentelemetry.io/otel/trace\".TracerProvider value in return statement: *TracerProvider does not implement \"go.opentelemetry.io/otel/trace\".TracerProvider (missing method tracerProvider)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\nvar _ trace.Tracer = \u0026tracer{}\n"
+                  },
+                  "startColumn": 22,
+                  "startLine": 30
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use \u0026tracer{} (value of type *tracer) as \"go.opentelemetry.io/otel/trace\".Tracer value in variable declaration: *tracer does not implement \"go.opentelemetry.io/otel/trace\".Tracer (missing method tracer)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tif p := trace.SpanFromContext(ctx); p != nil {\n\t\tif sdkSpan, ok := p.(*recordingSpan); ok {\n\t\t\tsdkSpan.addChild()"
+                  },
+                  "startColumn": 21,
+                  "startLine": 47
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "impossible type assertion: p.(*recordingSpan)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tif !isRecording(samplingResult) {\n\t\treturn tr.newNonRecordingSpan(sc)\n\t}"
+                  },
+                  "startColumn": 10,
+                  "startLine": 117
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use tr.newNonRecordingSpan(sc) (value of struct type nonRecordingSpan) as \"go.opentelemetry.io/otel/trace\".Span value in return statement: nonRecordingSpan does not implement \"go.opentelemetry.io/otel/trace\".Span (missing method span)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t}\n\treturn tr.newRecordingSpan(psc, sc, name, samplingResult, config)\n}"
+                  },
+                  "startColumn": 9,
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use tr.newRecordingSpan(psc, sc, name, samplingResult, config) (value of type *recordingSpan) as \"go.opentelemetry.io/otel/trace\".Span value in return statement: *recordingSpan does not implement \"go.opentelemetry.io/otel/trace\".Span (missing method span)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "../../../go-workspace/pkg/mod/go.opentelemetry.io/otel/sdk@v1.17.0/trace/tracer.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t}\n\treturn tr.newRecordingSpan(psc, sc, name, samplingResult, config)\n}"
+                  },
+                  "startColumn": 9,
+                  "startLine": 119
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "too many errors"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/mcp/registry/mcp_registry.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "import (\n\t\"context\"\n\t\"encoding/json\""
+                  },
+                  "startColumn": 2,
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"context\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/mcp/registry/template_validator.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\"strings\"\n\t\"time\"\n"
+                  },
+                  "startColumn": 2,
+                  "startLine": 9
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"time\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools/generators/mcp_generator.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\"fmt\"\n\t\"path/filepath\"\n"
+                  },
+                  "startColumn": 2,
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"path/filepath\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "tools/deployers/hybrid_deployer.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\n\t\"github.com/vertikon/mcp-hulk/internal/infrastructure/cloud/kubernetes\"\n\t\"github.com/vertikon/mcp-hulk/pkg/logger\""
+                  },
+                  "startColumn": 2,
+                  "startLine": 10
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"github.com/vertikon/mcp-hulk/internal/infrastructure/cloud/kubernetes\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/ai/knowledge/indexer_test.go"
+                },
+                "region": {
+                  "startColumn": 60,
+                  "startLine": 68
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "not enough arguments in call to NewIndexer"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/core/crush/memory_optimizer.go"
+                },
+                "region": {
+                  "startColumn": 2,
+                  "startLine": 31
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "PolicyLRU redeclared in this block"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: cmd/tools-validator/main.go"
+                },
+                "region": {
+                  "startColumn": 4,
+                  "startLine": 60
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "unknown field StrictMode in struct literal of type \"github.com/vertikon/mcp-hulk/tools/validators\".ConfigValidateRequest"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/domain/services/ai_domain_service.go"
+                },
+                "region": {
+                  "startColumn": 17,
+                  "startLine": 33
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "context.documents undefined (type *entities.KnowledgeContext has no field or method documents, but does have method Documents)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/domain/value_objects/validation_rule.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\tif value == nil || value == \"\" {\n\t\t\treturn fmt.Errorf(v.message)\n\t\t}"
+                  },
+                  "startColumn": 22,
+                  "startLine": 69
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "non-constant format string in call to fmt.Errorf"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/core/transformer/positional_encoding.go"
+                },
+                "region": {
+                  "startColumn": 6,
+                  "startLine": 57
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "RotaryEmbeddings redeclared in this block"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/core/state/distributed_store.go"
+                },
+                "region": {
+                  "startColumn": 22,
+                  "startLine": 543
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "invalid operation: cannot take address of dss.stats.LockWaitTime.Nanoseconds() (value of type int64)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/infrastructure/compute/serverless/cloud_functions.go"
+                },
+                "region": {
+                  "startColumn": 46,
+                  "startLine": 14
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "undefined: FunctionConfig"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/infrastructure/persistence/relational/postgres_knowledge_repository.go"
+                },
+                "region": {
+                  "startColumn": 6,
+                  "startLine": 87
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "declared and not used: knowledge"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/interfaces/cli/root.go"
+                },
+                "region": {
+                  "startColumn": 21,
+                  "startLine": 42
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "undefined: analytics"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/mcp/registry/mcp_registry.go"
+                },
+                "region": {
+                  "startColumn": 2,
+                  "startLine": 4
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"context\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/security/encryption/key_manager.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\treturn \u0026KeyManagerImpl{\n\tkm := \u0026Manager{\n\t\tkeyVersion:  \"v1\","
+                  },
+                  "startColumn": 5,
+                  "startLine": 72
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "syntax error: unexpected := in composite literal; possibly missing comma or }"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/security/encryption/key_manager.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\trotationTTL: config.RotationTTL,\n\t\tlogger:      logger.WithContext(nil),\n\t}"
+                  },
+                  "startColumn": 38,
+                  "startLine": 75
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "syntax error: unexpected ) at end of statement"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/security/encryption/key_manager.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t// Generate initial encryption key\n\tkey := make([]byte, 32) // AES-256\n\tif _, err := rand.Read(key); err != nil {"
+                  },
+                  "startColumn": 2,
+                  "startLine": 79
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "syntax error: non-declaration statement outside function body"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/security/encryption/key_manager.go"
+                },
+                "region": {
+                  "startColumn": 5,
+                  "startLine": 72
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "missing ',' in composite literal (and 10 more errors)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/services/policies/access_policy.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\"fmt\"\n\t\"time\"\n)"
+                  },
+                  "startColumn": 2,
+                  "startLine": 6
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "\"time\" imported and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tcase \"local_greater\":\n\t\treturn r.createResolvedState(conflict.LocalState, conflict.RemoteState, \"vector-clock-local\")\n\tcase \"remote_greater\":"
+                  },
+                  "startColumn": 10,
+                  "startLine": 236
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "not enough return values"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tcase \"remote_greater\":\n\t\treturn r.createResolvedState(conflict.RemoteState, conflict.LocalState, \"vector-clock-remote\")\n\tcase \"concurrent\":"
+                  },
+                  "startColumn": 10,
+                  "startLine": 238
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "not enough return values"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t// CRDT LWW uses timestamps for conflict resolution\n\tlocalTime := r.getStateTimestamp(conflict.LocalState)\n\tremoteTime := r.getStateTimestamp(conflict.RemoteState)"
+                  },
+                  "startColumn": 2,
+                  "startLine": 251
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "declared and not used: localTime"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tlocalTime := r.getStateTimestamp(conflict.LocalState)\n\tremoteTime := r.getStateTimestamp(conflict.RemoteState)\n"
+                  },
+                  "startColumn": 2,
+                  "startLine": 252
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "declared and not used: remoteTime"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t// Check if values are mergeable\n\tif r.isMergeableValue(conflict.LocalState.Value, conflict.RemoteState.Value) {\n\t\tmergedValue, err := r.mergeValues(conflict.LocalState.Value, conflict.RemoteState.Value)"
+                  },
+                  "startColumn": 51,
+                  "startLine": 283
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "too many arguments in call to r.isMergeableValue"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t// Check if value is a type that can be merged\n\tswitch v := value.(type) {\n\tcase map[string]interface{}:"
+                  },
+                  "startColumn": 9,
+                  "startLine": 396
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "v declared and not used"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\tif r, ok := remote.(map[string]interface{}); ok {\n\t\t\treturn r.mergeMaps(l, r), nil\n\t\t}"
+                  },
+                  "startColumn": 13,
+                  "startLine": 415
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "r.mergeMaps undefined (type map[string]interface{} has no field or method mergeMaps)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\tif r, ok := remote.([]interface{}); ok {\n\t\t\treturn r.mergeArrays(l, r), nil\n\t\t}"
+                  },
+                  "startColumn": 13,
+                  "startLine": 419
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "r.mergeArrays undefined (type []interface{} has no field or method mergeArrays)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tmerged[\"remote_timestamp\"] = remoteTS\n\tmerged[\"winner_timestamp\"] = max(localTS, remoteTS)\n"
+                  },
+                  "startColumn": 35,
+                  "startLine": 516
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cannot use localTS (variable of struct type time.Time) as uint64 value in argument to max"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\nfunc max(a, b time.Time) time.Time {\n\tif a.After(b) {"
+                  },
+                  "startColumn": 6,
+                  "startLine": 622
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "max redeclared in this block"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "// Helper functions\nfunc max(a, b uint64) uint64 {\n\tif a \u003e b {"
+                  },
+                  "startColumn": 6,
+                  "startLine": 615
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "other declaration of max"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\tmerged[\"remote_timestamp\"] = remoteTS\n\tmerged[\"winner_timestamp\"] = max(localTS, remoteTS)\n"
+                  },
+                  "startColumn": 35,
+                  "startLine": 516
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "too many errors"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/events/event_replay.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t// Get snapshot\n\tsnapshot, err := er.store.GetSnapshot(ctx, aggregateID)\n\tif err != nil {"
+                  },
+                  "startColumn": 2,
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "declared and not used: snapshot"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/events/event_replay.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t// Get all events up to target version\n\tevents, err := er.store.GetEvents(ctx, aggregateID, 1, targetVersion)\n\tif err != nil {"
+                  },
+                  "startColumn": 2,
+                  "startLine": 290
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "declared and not used: events"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/events/event_versioning.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\t\tcopy.VersionHistory = make([]VersionHistoryEntry, len(versionInfo.VersionHistory))\n\t\t\tcopy(versionInfo.VersionHistory, copy.VersionHistory)\n\t\t}"
+                  },
+                  "startColumn": 4,
+                  "startLine": 140
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "invalid operation: cannot call copy (variable of struct type VersionInfo): VersionInfo is not a function"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/state/events/event_versioning.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\t// Resolve conflict\n\t\tresolvedVersion, err := ev.resolveVersionConflict(ctx, conflict)\n\t\tif err != nil {"
+                  },
+                  "startColumn": 30,
+                  "startLine": 216
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "ev.resolveVersionConflict undefined (type *EventVersioningImpl has no field or method resolveVersionConflict, but does have method ResolveVersionConflict)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/state/cache/cache_coherency.go"
+                },
+                "region": {
+                  "startColumn": 11,
+                  "startLine": 162
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "cm.cache.Delete undefined (type *StateCache is pointer to interface, not interface)"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/state/store/conflict_resolver.go"
+                },
+                "region": {
+                  "startColumn": 6,
+                  "startLine": 622
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "max redeclared in this block"
+          },
+          "ruleId": "govet"
+        },
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "vet.exe: internal/state/events/event_replay.go"
+                },
+                "region": {
+                  "startColumn": 2,
+                  "startLine": 249
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "declared and not used: snapshot"
+          },
+          "ruleId": "govet"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/vertikon/mcp-validator",
+          "name": "MCP Validator V9.1",
+          "version": "9.4"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

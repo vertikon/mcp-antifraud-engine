@@ -1,1 +1,5 @@
-# Função: Cluster Hazelcast
+// Package cache
+// Função: Cluster Hazelcast
+package cache
+
+// TODO: Implement functionality

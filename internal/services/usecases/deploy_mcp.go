@@ -9,9 +9,9 @@ import (
 
 // DeployMCPInput represents input for DeployMCP use case
 type DeployMCPInput struct {
-	MCPID     string
-	Target    string
-	Config    map[string]interface{}
+	MCPID  string
+	Target string
+	Config map[string]interface{}
 }
 
 // Validate validates the input
@@ -27,10 +27,10 @@ func (i *DeployMCPInput) Validate() error {
 
 // DeployMCPOutput represents output from DeployMCP use case
 type DeployMCPOutput struct {
-	Deployed   bool
+	Deployed     bool
 	DeploymentID string
-	Status     string
-	Error      error
+	Status       string
+	Error        error
 }
 
 // IsSuccess returns true if the operation was successful
@@ -95,4 +95,3 @@ func (uc *DeployMCPUseCase) Execute(ctx context.Context, input interface{}) (int
 		Status:       status,
 	}, nil
 }
-

@@ -18,22 +18,22 @@ import (
 
 // QualityIssue represents a quality issue found in code
 type QualityIssue struct {
-	Type      string    `json:"type"`      // "error", "warning", "info"
-	Severity  string    `json:"severity"`  // "high", "medium", "low"
+	Type      string    `json:"type"`     // "error", "warning", "info"
+	Severity  string    `json:"severity"` // "high", "medium", "low"
 	File      string    `json:"file"`
 	Line      int       `json:"line"`
 	Column    int       `json:"column"`
 	Message   string    `json:"message"`
 	Rule      string    `json:"rule"`
-	Category  string    `json:"category"`  // "naming", "complexity", "style", "best-practices"
+	Category  string    `json:"category"` // "naming", "complexity", "style", "best-practices"
 	Timestamp time.Time `json:"timestamp"`
 }
 
 // QualityReport represents a quality analysis report
 type QualityReport struct {
 	ProjectPath string         `json:"project_path"`
-	AnalyzedAt  time.Time     `json:"analyzed_at"`
-	Duration    time.Duration `json:"duration"`
+	AnalyzedAt  time.Time      `json:"analyzed_at"`
+	Duration    time.Duration  `json:"duration"`
 	Summary     QualitySummary `json:"summary"`
 	Issues      []QualityIssue `json:"issues"`
 	Metrics     QualityMetrics `json:"metrics"`
@@ -41,27 +41,27 @@ type QualityReport struct {
 
 // QualitySummary provides summary statistics
 type QualitySummary struct {
-	TotalFiles      int     `json:"total_files"`
-	TotalIssues     int     `json:"total_issues"`
-	Errors          int     `json:"errors"`
-	Warnings        int     `json:"warnings"`
-	Info            int     `json:"info"`
-	HighSeverity    int     `json:"high_severity"`
-	MediumSeverity  int     `json:"medium_severity"`
-	LowSeverity     int     `json:"low_severity"`
-	QualityScore    float64 `json:"quality_score"` // 0-100
+	TotalFiles     int     `json:"total_files"`
+	TotalIssues    int     `json:"total_issues"`
+	Errors         int     `json:"errors"`
+	Warnings       int     `json:"warnings"`
+	Info           int     `json:"info"`
+	HighSeverity   int     `json:"high_severity"`
+	MediumSeverity int     `json:"medium_severity"`
+	LowSeverity    int     `json:"low_severity"`
+	QualityScore   float64 `json:"quality_score"` // 0-100
 }
 
 // QualityMetrics provides code quality metrics
 type QualityMetrics struct {
 	AverageCyclomaticComplexity float64 `json:"average_cyclomatic_complexity"`
-	MaxCyclomaticComplexity    int     `json:"max_cyclomatic_complexity"`
-	AverageFunctionLength      float64 `json:"average_function_length"`
-	MaxFunctionLength          int     `json:"max_function_length"`
-	TotalFunctions             int     `json:"total_functions"`
-	TotalLines                 int     `json:"total_lines"`
-	CommentRatio              float64 `json:"comment_ratio"`
-	TestCoverage              float64 `json:"test_coverage"`
+	MaxCyclomaticComplexity     int     `json:"max_cyclomatic_complexity"`
+	AverageFunctionLength       float64 `json:"average_function_length"`
+	MaxFunctionLength           int     `json:"max_function_length"`
+	TotalFunctions              int     `json:"total_functions"`
+	TotalLines                  int     `json:"total_lines"`
+	CommentRatio                float64 `json:"comment_ratio"`
+	TestCoverage                float64 `json:"test_coverage"`
 }
 
 // QualityAnalyzer analyzes code quality
@@ -72,13 +72,13 @@ type QualityAnalyzer struct {
 
 // QualityConfig holds configuration for quality analysis
 type QualityConfig struct {
-	MaxCyclomaticComplexity int     `json:"max_cyclomatic_complexity"`
-	MaxFunctionLength       int     `json:"max_function_length"`
-	MinCommentRatio         float64 `json:"min_comment_ratio"`
+	MaxCyclomaticComplexity int      `json:"max_cyclomatic_complexity"`
+	MaxFunctionLength       int      `json:"max_function_length"`
+	MinCommentRatio         float64  `json:"min_comment_ratio"`
 	ExcludePaths            []string `json:"exclude_paths"`
-	EnableComplexityCheck  bool    `json:"enable_complexity_check"`
-	EnableStyleCheck       bool    `json:"enable_style_check"`
-	EnableNamingCheck       bool    `json:"enable_naming_check"`
+	EnableComplexityCheck   bool     `json:"enable_complexity_check"`
+	EnableStyleCheck        bool     `json:"enable_style_check"`
+	EnableNamingCheck       bool     `json:"enable_naming_check"`
 }
 
 // DefaultQualityConfig returns default quality configuration

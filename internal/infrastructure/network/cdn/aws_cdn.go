@@ -1,1 +1,5 @@
-# Função: CDN AWS
+// Package cdn
+// Função: CDN AWS
+package cdn
+
+// TODO: Implement functionality

@@ -35,7 +35,7 @@ type MCPMetadata struct {
 	Capabilities  []string          `json:"capabilities,omitempty" yaml:"capabilities,omitempty"`
 	CreatedAt     time.Time         `json:"created_at,omitempty" yaml:"created_at,omitempty"`
 	UpdatedAt     time.Time         `json:"updated_at,omitempty" yaml:"updated_at,omitempty"`
-	ExtraMetadata map[string]string  `json:"extra_metadata,omitempty" yaml:"extra_metadata,omitempty"`
+	ExtraMetadata map[string]string `json:"extra_metadata,omitempty" yaml:"extra_metadata,omitempty"`
 }
 
 // MCPInfo represents basic information about an MCP server
@@ -120,12 +120,12 @@ func (m *MCPMetadata) Clone() *MCPMetadata {
 	}
 
 	clone := &MCPMetadata{
-		Author:       m.Author,
-		License:      m.License,
-		Homepage:     m.Homepage,
-		Repository:   m.Repository,
-		CreatedAt:    m.CreatedAt,
-		UpdatedAt:    m.UpdatedAt,
+		Author:     m.Author,
+		License:    m.License,
+		Homepage:   m.Homepage,
+		Repository: m.Repository,
+		CreatedAt:  m.CreatedAt,
+		UpdatedAt:  m.UpdatedAt,
 	}
 
 	if m.Tags != nil {
@@ -186,13 +186,13 @@ func (c *MCPConfig) String() string {
 // DefaultConfig returns a default MCP configuration
 func DefaultConfig() *MCPConfig {
 	return &MCPConfig{
-		Name:        "mcp-server",
-		Version:     "1.0.0",
-		Protocol:    "2024-11-05",
-		Transport:   "stdio",
-		MaxWorkers:  10,
-		Timeout:     30 * time.Second,
-		EnableAuth:  false,
+		Name:       "mcp-server",
+		Version:    "1.0.0",
+		Protocol:   "2024-11-05",
+		Transport:  "stdio",
+		MaxWorkers: 10,
+		Timeout:    30 * time.Second,
+		EnableAuth: false,
 		Metadata: &MCPMetadata{
 			CreatedAt: time.Now(),
 			UpdatedAt: time.Now(),

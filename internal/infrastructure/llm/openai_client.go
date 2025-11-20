@@ -139,7 +139,7 @@ func (c *openaiClient) Complete(ctx context.Context, prompt string, options *Com
 
 	var resp *http.Response
 	var lastErr error
-	
+
 	// Retry logic with exponential backoff
 	for attempt := 0; attempt <= c.maxRetries; attempt++ {
 		if attempt > 0 {
@@ -272,7 +272,7 @@ func (c *openaiClient) Chat(ctx context.Context, messages []*Message, options *C
 
 	var resp *http.Response
 	var lastErr error
-	
+
 	// Retry logic with exponential backoff
 	for attempt := 0; attempt <= c.maxRetries; attempt++ {
 		if attempt > 0 {
@@ -384,7 +384,7 @@ func (c *openaiClient) Embed(ctx context.Context, texts []string) ([][]float64, 
 
 	var resp *http.Response
 	var lastErr error
-	
+
 	// Retry logic with exponential backoff
 	for attempt := 0; attempt <= c.maxRetries; attempt++ {
 		if attempt > 0 {
@@ -480,7 +480,7 @@ func (c *openaiClient) ChatStream(ctx context.Context, messages []*Message, opti
 
 	payload := map[string]interface{}{
 		"model":       options.Model,
-		"messages":   apiMessages,
+		"messages":    apiMessages,
 		"temperature": options.Temperature,
 		"max_tokens":  options.MaxTokens,
 		"stream":      true,

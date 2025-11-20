@@ -1543,6 +1543,10 @@ mcp-hulk/                                				    # Raiz do projeto MCP-HULK
 │   │   ├── 📄 analytics.md                  				# Analytics
 │   │   └── 📄 health_check.md               				# Health checks
 │   │
+│   ├── 📄 NATS_SUBJECTS.md                 				# Documentação de subjects NATS
+│   │                                				        # Subjects utilizados para comunicação entre serviços
+│   │                                				        # Padrões de nomenclatura e exemplos de uso
+│   │
 │   ├── 📁 versioning/                       				# Documentação de versionamento
 │   │   │                                				    # Versionamento de conhecimento, modelos, dados, migrações
 │   │   ├── 📄 knowledge_versioning.md       				# Versionamento de conhecimento

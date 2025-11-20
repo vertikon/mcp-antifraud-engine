@@ -128,10 +128,9 @@ func (o *ProjectOrchestrator) generateAndDeploy(ctx context.Context, args map[st
 
 	o.result.Success = true
 	o.result.Data = map[string]interface{}{
-		"generated": result,
-		"validation": validationResult,
+		"generated":        result,
+		"validation":       validationResult,
 		"deployment_ready": true,
 	}
 	return o.result, nil
 }
-

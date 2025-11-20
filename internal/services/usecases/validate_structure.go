@@ -82,4 +82,3 @@ func (uc *ValidateStructureUseCase) Execute(ctx context.Context, input interface
 		Errors:   result.Errors,
 	}, nil
 }
-

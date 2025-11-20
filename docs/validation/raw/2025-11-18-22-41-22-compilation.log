@@ -1,0 +1,126 @@
+# go.opentelemetry.io/otel/sdk/trace
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\provider.go:90:30: cannot use &TracerProvider{} (value of type *TracerProvider) as "go.opentelemetry.io/otel/trace".TracerProvider value in variable declaration: *TracerProvider does not implement "go.opentelemetry.io/otel/trace".TracerProvider (missing method tracerProvider)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\provider.go:170:10: cannot use t (variable of type *tracer) as "go.opentelemetry.io/otel/trace".Tracer value in return statement: *tracer does not implement "go.opentelemetry.io/otel/trace".Tracer (missing method tracer)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\span.go:161:23: cannot use (*recordingSpan)(nil) (value of type *recordingSpan) as ReadWriteSpan value in variable declaration: *recordingSpan does not implement ReadWriteSpan (missing method span)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\span.go:692:9: cannot use s.tracer.provider (variable of type *TracerProvider) as "go.opentelemetry.io/otel/trace".TracerProvider value in return statement: *TracerProvider does not implement "go.opentelemetry.io/otel/trace".TracerProvider (missing method tracerProvider)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\span.go:780:20: cannot use nonRecordingSpan{} (value of struct type nonRecordingSpan) as "go.opentelemetry.io/otel/trace".Span value in variable declaration: nonRecordingSpan does not implement "go.opentelemetry.io/otel/trace".Span (missing method span)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\span.go:811:74: cannot use s.tracer.provider (variable of type *TracerProvider) as "go.opentelemetry.io/otel/trace".TracerProvider value in return statement: *TracerProvider does not implement "go.opentelemetry.io/otel/trace".TracerProvider (missing method tracerProvider)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\tracer.go:30:22: cannot use &tracer{} (value of type *tracer) as "go.opentelemetry.io/otel/trace".Tracer value in variable declaration: *tracer does not implement "go.opentelemetry.io/otel/trace".Tracer (missing method tracer)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\tracer.go:47:21: impossible type assertion: p.(*recordingSpan)
+	*recordingSpan does not implement "go.opentelemetry.io/otel/trace".Span (missing method span)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\tracer.go:117:10: cannot use tr.newNonRecordingSpan(sc) (value of struct type nonRecordingSpan) as "go.opentelemetry.io/otel/trace".Span value in return statement: nonRecordingSpan does not implement "go.opentelemetry.io/otel/trace".Span (missing method span)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\tracer.go:119:9: cannot use tr.newRecordingSpan(psc, sc, name, samplingResult, config) (value of type *recordingSpan) as "go.opentelemetry.io/otel/trace".Span value in return statement: *recordingSpan does not implement "go.opentelemetry.io/otel/trace".Span (missing method span)
+E:\go-workspace\pkg\mod\go.opentelemetry.io\otel\sdk@v1.17.0\trace\tracer.go:119:9: too many errors
+# github.com/vertikon/mcp-hulk/internal/mcp/generators
+internal\mcp\generators\tinygo_generator.go:488:3: cannot use "project" (untyped string constant) as zap.Field value in argument to g.logger.Info
+internal\mcp\generators\tinygo_generator.go:488:14: cannot use req.Name (variable of type string) as zap.Field value in argument to g.logger.Info
+internal\mcp\generators\tinygo_generator.go:489:3: cannot use "features" (untyped string constant) as zap.Field value in argument to g.logger.Info
+internal\mcp\generators\tinygo_generator.go:489:15: cannot use req.Features (variable of type []string) as zap.Field value in argument to g.logger.Info
+internal\mcp\generators\rust_generator.go:5:2: "path/filepath" imported and not used
+# github.com/vertikon/mcp-hulk/internal/mcp/registry
+internal\mcp\registry\mcp_registry.go:4:2: "context" imported and not used
+internal\mcp\registry\template_validator.go:9:2: "time" imported and not used
+# github.com/vertikon/mcp-hulk/cmd/tools-validator
+cmd\tools-validator\main.go:60:4: unknown field StrictMode in struct literal of type "github.com/vertikon/mcp-hulk/tools/validators".ConfigValidateRequest
+# github.com/vertikon/mcp-hulk/internal/core/crush
+internal\core\crush\memory_optimizer.go:31:2: PolicyLRU redeclared in this block
+	internal\core\crush\batch_processor.go:155:2: other declaration of PolicyLRU
+internal\core\crush\memory_optimizer.go:395:8: invalid case PolicyLRU in switch on mo.config.EvictionPolicy (mismatched types PrefetchPolicy and EvictionPolicy)
+internal\core\crush\parallel_processor.go:625:6: min redeclared in this block
+	internal\core\crush\batch_processor.go:796:6: other declaration of min
+internal\core\crush\parallel_processor.go:632:6: max redeclared in this block
+	internal\core\crush\batch_processor.go:803:6: other declaration of max
+internal\core\crush\batch_processor.go:269:19: undefined: runtime
+internal\core\crush\batch_processor.go:427:6: declared and not used: id
+internal\core\crush\batch_processor.go:560:18: cannot use &bp.stats.TotalProcessingTime (value of type *time.Duration) as *int64 value in argument to atomic.AddInt64
+internal\core\crush\batch_processor.go:584:42: cannot use &bp.stats.TotalProcessingTime (value of type *time.Duration) as *int64 value in argument to atomic.LoadInt64
+internal\core\crush\batch_processor.go:781:15: undefined: NewWorkerPool
+internal\core\crush\batch_processor.go:792:23: too many arguments in call to abp.workerPool.Start
+	have (context.Context)
+	want ()
+internal\core\crush\memory_optimizer.go:395:8: too many errors
+# github.com/vertikon/mcp-hulk/tools/deployers
+tools\deployers\hybrid_deployer.go:10:2: "github.com/vertikon/mcp-hulk/internal/infrastructure/cloud/kubernetes" imported and not used
+# github.com/vertikon/mcp-hulk/internal/domain/services
+internal\domain\services\ai_domain_service.go:33:17: context.documents undefined (type *entities.KnowledgeContext has no field or method documents, but does have method Documents)
+# github.com/vertikon/mcp-hulk/internal/infrastructure/compute/serverless
+internal\infrastructure\compute\serverless\cloud_functions.go:14:46: undefined: FunctionConfig
+# github.com/vertikon/mcp-hulk/internal/core/transformer
+internal\core\transformer\positional_encoding.go:57:6: RotaryEmbeddings redeclared in this block
+	internal\core\transformer\attention.go:95:6: other declaration of RotaryEmbeddings
+internal\core\transformer\positional_encoding.go:425:28: method RotaryEmbeddings.Apply already declared at internal\core\transformer\attention.go:392:28
+internal\core\transformer\transformer.go:24:6: FeedForwardConfig redeclared in this block
+	internal\core\transformer\feedforward.go:29:6: other declaration of FeedForwardConfig
+internal\core\transformer\transformer.go:74:6: MultiHeadAttention redeclared in this block
+	internal\core\transformer\attention.go:60:6: other declaration of MultiHeadAttention
+internal\core\transformer\transformer.go:86:6: FeedForwardNetwork redeclared in this block
+	internal\core\transformer\feedforward.go:42:6: other declaration of FeedForwardNetwork
+internal\core\transformer\transformer.go:97:6: EmbeddingLayer redeclared in this block
+	internal\core\transformer\embeddings.go:39:6: other declaration of EmbeddingLayer
+internal\core\transformer\transformer.go:249:6: NewMultiHeadAttention redeclared in this block
+	internal\core\transformer\attention.go:120:6: other declaration of NewMultiHeadAttention
+internal\core\transformer\transformer.go:268:30: method MultiHeadAttention.Forward already declared at internal\core\transformer\attention.go:160:30
+internal\core\transformer\transformer.go:322:6: NewFeedForwardNetwork redeclared in this block
+	internal\core\transformer\feedforward.go:112:6: other declaration of NewFeedForwardNetwork
+internal\core\transformer\transformer.go:357:6: NewEmbeddingLayer redeclared in this block
+	internal\core\transformer\embeddings.go:58:6: other declaration of NewEmbeddingLayer
+internal\core\transformer\transformer.go:268:30: too many errors
+# github.com/vertikon/mcp-hulk/internal/core/state
+internal\core\state\distributed_store.go:543:22: invalid operation: cannot take address of dss.stats.LockWaitTime.Nanoseconds() (value of type int64)
+internal\core\state\distributed_store.go:649:31: invalid operation: cannot take address of dss.stats.AvgReadLatency.Nanoseconds() (value of type int64)
+internal\core\state\distributed_store.go:651:21: invalid operation: cannot take address of dss.stats.AvgReadLatency.Nanoseconds() (value of type int64)
+internal\core\state\distributed_store.go:656:31: invalid operation: cannot take address of dss.stats.AvgWriteLatency.Nanoseconds() (value of type int64)
+internal\core\state\distributed_store.go:658:21: invalid operation: cannot take address of dss.stats.AvgWriteLatency.Nanoseconds() (value of type int64)
+internal\core\state\store.go:10:2: "github.com/vertikon/mcp-hulk/pkg/logger" imported and not used
+internal\core\state\store.go:11:2: "go.uber.org/zap" imported and not used
+# github.com/vertikon/mcp-hulk/internal/interfaces/cli
+internal\interfaces\cli\root.go:42:21: undefined: analytics
+internal\interfaces\cli\root.go:43:21: undefined: ci
+# github.com/vertikon/mcp-hulk/internal/infrastructure/persistence/relational
+internal\infrastructure\persistence\relational\postgres_knowledge_repository.go:87:6: declared and not used: knowledge
+internal\infrastructure\persistence\relational\postgres_knowledge_repository.go:204:9: cannot use &knowledge (value of type **entities.Knowledge) as *entities.Knowledge value in return statement
+# github.com/vertikon/mcp-hulk/internal/state/store
+internal\state\store\conflict_resolver.go:236:10: not enough return values
+	have (*VersionedState)
+	want (*VersionedState, error)
+internal\state\store\conflict_resolver.go:238:10: not enough return values
+	have (*VersionedState)
+	want (*VersionedState, error)
+internal\state\store\conflict_resolver.go:251:2: declared and not used: localTime
+internal\state\store\conflict_resolver.go:252:2: declared and not used: remoteTime
+internal\state\store\conflict_resolver.go:283:51: too many arguments in call to r.isMergeableValue
+	have (interface{}, interface{})
+	want (interface{})
+internal\state\store\conflict_resolver.go:396:9: v declared and not used
+internal\state\store\conflict_resolver.go:415:13: r.mergeMaps undefined (type map[string]interface{} has no field or method mergeMaps)
+internal\state\store\conflict_resolver.go:419:13: r.mergeArrays undefined (type []interface{} has no field or method mergeArrays)
+internal\state\store\conflict_resolver.go:516:35: cannot use localTS (variable of struct type time.Time) as uint64 value in argument to max
+internal\state\store\conflict_resolver.go:622:6: max redeclared in this block
+	internal\state\store\conflict_resolver.go:615:6: other declaration of max
+internal\state\store\conflict_resolver.go:516:35: too many errors
+# github.com/vertikon/mcp-hulk/internal/security/encryption
+internal\security\encryption\encryption_manager.go:56:6: Manager redeclared in this block
+	internal\security\encryption\certificate_manager.go:42:6: other declaration of Manager
+internal\security\encryption\encryption_manager.go:64:3: unknown field keyManager in struct literal of type Manager
+internal\security\encryption\encryption_manager.go:71:16: m.keyManager undefined (type *Manager has no field or method keyManager)
+internal\security\encryption\encryption_manager.go:81:16: m.keyManager undefined (type *Manager has no field or method keyManager)
+internal\security\encryption\key_manager.go:52:6: Manager redeclared in this block
+	internal\security\encryption\certificate_manager.go:42:6: other declaration of Manager
+internal\security\encryption\key_manager.go:72:3: unknown field keyVersion in struct literal of type Manager
+internal\security\encryption\key_manager.go:82:6: km.encryptionKey undefined (type *Manager has no field or method encryptionKey)
+internal\security\encryption\key_manager.go:96:4: m.mu undefined (type *Manager has no field or method mu)
+internal\security\encryption\key_manager.go:97:10: m.mu undefined (type *Manager has no field or method mu)
+internal\security\encryption\key_manager.go:99:7: m.encryptionKey undefined (type *Manager has no field or method encryptionKey)
+internal\security\encryption\key_manager.go:99:7: too many errors
+# github.com/vertikon/mcp-hulk/internal/services/policies
+internal\services\policies\access_policy.go:6:2: "time" imported and not used
+# github.com/vertikon/mcp-hulk/internal/state/events
+internal\state\events\event_replay.go:249:2: declared and not used: snapshot
+internal\state\events\event_replay.go:290:2: declared and not used: events
+internal\state\events\event_versioning.go:140:4: invalid operation: cannot call copy (variable of struct type VersionInfo): VersionInfo is not a function
+internal\state\events\event_versioning.go:216:30: ev.resolveVersionConflict undefined (type *EventVersioningImpl has no field or method resolveVersionConflict, but does have method ResolveVersionConflict)
+# github.com/vertikon/mcp-hulk/internal/state/cache
+internal\state\cache\cache_coherency.go:162:11: cm.cache.Delete undefined (type *StateCache is pointer to interface, not interface)
+internal\state\cache\cache_coherency.go:217:11: cm.stats.TotalUpdates undefined (type *InvalidationStats has no field or method TotalUpdates)
+internal\state\cache\cache_coherency.go:253:34: cm.stats.TotalUpdates undefined (type *InvalidationStats has no field or method TotalUpdates)
+internal\state\cache\cache_coherency.go:342:11: cm.cache.Delete undefined (type *StateCache is pointer to interface, not interface)

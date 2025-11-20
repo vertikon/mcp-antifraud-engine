@@ -1,1 +1,5 @@
-# Função: Analytics preditivos
+// Package analytics
+// Função: Analytics preditivos
+package analytics
+
+// TODO: Implement functionality

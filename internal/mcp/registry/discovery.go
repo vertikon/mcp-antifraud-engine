@@ -3,8 +3,11 @@ package registry
 import (
 	"context"
 	"fmt"
+	"strings"
+	"sync"
 	"time"
 
+	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
 )
 
@@ -12,13 +15,14 @@ import (
 type ServiceDiscovery struct {
 	registry *MCPRegistry
 	logger   *zap.Logger
+	mu       sync.RWMutex
 }
 
 // NewServiceDiscovery creates a new service discovery instance
 func NewServiceDiscovery(registry *MCPRegistry) *ServiceDiscovery {
 	return &ServiceDiscovery{
 		registry: registry,
-		logger:   logger.GetLogger(),
+		logger:   logger.Get(),
 	}
 }
 
@@ -28,7 +32,7 @@ func (sd *ServiceDiscovery) DiscoverServices(ctx context.Context, query string) 
 	defer sd.mu.RUnlock()
 
 	var results []*ServiceInfo
-	
+
 	for _, service := range sd.registry.services {
 		if matchesQuery(service, query) {
 			results = append(results, service)
@@ -43,24 +47,22 @@ func matchesQuery(service *ServiceInfo, query string) bool {
 	if query == "" {
 		return true
 	}
-	
+
 	// Simple string matching - could be enhanced with regex or fuzzy matching
-	return fmt.Sprintf("%s %s %s", 
-		service.Name, 
-		service.Type, 
-		service.Description) == query
+	queryLower := fmt.Sprintf("%s %s", service.Name, service.Type)
+	return strings.Contains(strings.ToLower(queryLower), strings.ToLower(query))
 }
 
 // WatchServices watches for changes in services
 func (sd *ServiceDiscovery) WatchServices(ctx context.Context) (<-chan *ServiceEvent, error) {
 	eventChan := make(chan *ServiceEvent, 100)
-	
+
 	go func() {
 		defer close(eventChan)
-		
+
 		ticker := time.NewTicker(30 * time.Second)
 		defer ticker.Stop()
-		
+
 		for {
 			select {
 			case <-ctx.Done():
@@ -71,7 +73,7 @@ func (sd *ServiceDiscovery) WatchServices(ctx context.Context) (<-chan *ServiceE
 			}
 		}
 	}()
-	
+
 	return eventChan, nil
 }
 
@@ -83,7 +85,7 @@ func (sd *ServiceDiscovery) pollForChanges(eventChan chan<- *ServiceEvent) {
 
 // ServiceEvent represents a service discovery event
 type ServiceEvent struct {
-	Type      string      `json:"type"` // "added", "removed", "updated"
-	Service  *ServiceInfo `json:"service"`
-	Timestamp time.Time   `json:"timestamp"`
+	Type      string       `json:"type"` // "added", "removed", "updated"
+	Service   *ServiceInfo `json:"service"`
+	Timestamp time.Time    `json:"timestamp"`
 }

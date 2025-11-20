@@ -1,0 +1,1258 @@
+{
+  "project_name": "mcp-hulk",
+  "project_path": "E:\\vertikon\\.templates\\mcp-hulk",
+  "timestamp": "2025-11-20 11:30:36",
+  "validator_version": "9.4",
+  "critical": [
+    {
+      "type": "Testes PASSAM",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Testes falharam",
+      "suggestion": "Corrija os testes. Use 'go test -v ./...'",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-11-30-22-tests.log"
+      ],
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": false,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "",
+        "priority": 0,
+        "risk_level": "",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "Codigo compila",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Nao compila: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+      "suggestion": "Corrija os erros de compilacao listados",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "non_fixable_reason": "BUSINESS_LOGIC",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "Variavel - depende dos erros",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log completo: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-11-30-20-compilation.log",
+        "",
+        "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies",
+        ""
+      ],
+      "non_fixable_reason": "BUSINESS_LOGIC",
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "5-15 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "No Code Conflicts",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Conflitos de declaracao detectados",
+      "suggestion": "Remova ou renomeie as declaracoes duplicadas",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": true,
+        "requires_review": true,
+        "manual_steps": "1. Identifique qual declaracao manter\n2. Remova ou renomeie as duplicatas\n3. Atualize referencias",
+        "non_fixable_reason": "ARCHITECTURAL",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "15-30 minutos",
+        "confidence": 0
+      },
+      "examples": [
+        "cli: 'init' declarado em ai.go, generate.go, monitor.go, root.go, state.go, template.go, version.go",
+        "transformer: 'NewMultiHeadAttention' declarado em attention.go, transformer.go",
+        "transformer: 'NewEmbeddingLayer' declarado em embeddings.go, transformer.go",
+        "transformer: 'RotaryEmbeddings' declarado em attention.go, positional_encoding.go",
+        "transformer: 'FeedForwardConfig' declarado em feedforward.go, transformer.go",
+        "transformer: 'MultiHeadAttention' declarado em attention.go, transformer.go",
+        "transformer: 'EmbeddingLayer' declarado em embeddings.go, transformer.go",
+        "transformer: 'FeedForwardNetwork' declarado em feedforward.go, transformer.go",
+        "transformer: 'NewFeedForwardNetwork' declarado em feedforward.go, transformer.go",
+        "analytics: 'init' declarado em metrics.go, performance.go",
+        "crush: 'min' declarado em batch_processor.go, parallel_processor.go",
+        "crush: 'max' declarado em batch_processor.go, parallel_processor.go"
+      ],
+      "non_fixable_reason": "ARCHITECTURAL",
+      "code_contexts": [
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\state\\store\\conflict_resolver.go",
+          "line_number": 622,
+          "code_snippet": "   617 | \t\treturn a\n   618 | \t}\n   619 | \treturn b\n   620 | }\n   621 | \n→  622 | func max(a, b time.Time) time.Time {\n   623 | \tif a.After(b) {\n   624 | \t\treturn a\n   625 | \t}\n   626 | \treturn b\n   627 | }\n",
+          "full_function": "func max(a, b time.Time) time.Time {\n\tif a.After(b) {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "max",
+          "package_name": "store",
+          "dependencies": [
+            "context",
+            "fmt",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\generate.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"MCP project generation initiated\")\n    40 | \t\treturn nil\n    41 | \t},\n    42 | }\n    43 | \n→   44 | func init() {\n    45 | \trootCmd.AddCommand(generateCmd)\n    46 | \tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\n    47 | \tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\n    48 | \tgenerateCmd.MarkFlagRequired(\"template\")\n    49 | }\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(generateCmd)\n\tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\n\tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\n\tgenerateCmd.MarkFlagRequired(\"template\")\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\monitor.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \t\tcmd.Println(\"System status: Operational\")\n    20 | \t\treturn nil\n    21 | \t},\n    22 | }\n    23 | \n→   24 | func init() {\n    25 | \trootCmd.AddCommand(monitorCmd)\n    26 | }\n    27 | \n    28 | // SetMonitoringService sets the monitoring service\n    29 | func SetMonitoringService(service *services.MonitoringAppService) {\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(monitorCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\root.go",
+          "line_number": 37,
+          "code_snippet": "    32 | \t\tos.Exit(1)\n    33 | \t}\n    34 | }\n    35 | \n    36 | // init initializes the CLI\n→   37 | func init() {\n    38 | \trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\n    39 | \trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\n    40 | \n    41 | \t// Add subcommand groups\n    42 | \trootCmd.AddCommand(analytics.AnalyticsCmd)\n",
+          "full_function": "func init() {\n\trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\n\trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\n\n\t// Add subcommand groups\n\trootCmd.AddCommand(analytics.AnalyticsCmd)\n\trootCmd.AddCommand(ci.CICmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "os",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\state.go",
+          "line_number": 20,
+          "code_snippet": "    15 | \t\tcmd.Println(\"State management - service implementation pending\")\n    16 | \t\treturn nil\n    17 | \t},\n    18 | }\n    19 | \n→   20 | func init() {\n    21 | \trootCmd.AddCommand(stateCmd)\n    22 | }\n    23 | \n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(stateCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\template.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"Template created\")\n    40 | \t\treturn nil\n    41 | \t},\n    42 | }\n    43 | \n→   44 | func init() {\n    45 | \trootCmd.AddCommand(templateCmd)\n    46 | \ttemplateCmd.AddCommand(templateListCmd)\n    47 | \ttemplateCmd.AddCommand(templateCreateCmd)\n    48 | \ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\n    49 | \ttemplateCreateCmd.MarkFlagRequired(\"name\")\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(templateCmd)\n\ttemplateCmd.AddCommand(templateListCmd)\n\ttemplateCmd.AddCommand(templateCreateCmd)\n\ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\n\ttemplateCreateCmd.MarkFlagRequired(\"name\")\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\version.go",
+          "line_number": 21,
+          "code_snippet": "    16 | \t\tfmt.Printf(\"Version: %s\\n\", Version)\n    17 | \t\tfmt.Printf(\"Build Date: %s\\n\", BuildDate)\n    18 | \t},\n    19 | }\n    20 | \n→   21 | func init() {\n    22 | \trootCmd.AddCommand(versionCmd)\n    23 | }\n    24 | \n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(versionCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\positional_encoding.go",
+          "line_number": 57,
+          "code_snippet": "    52 | \tmu           sync.RWMutex\n    53 | \tcache        map[int]*Tensor\n    54 | }\n    55 | \n    56 | // RotaryEmbeddings implements rotary positional embeddings (RoPE)\n→   57 | type RotaryEmbeddings struct {\n    58 | \tdim         int\n    59 | \tmaxSeqLen   int\n    60 | \tbase        float64\n    61 | \tscale       bool\n    62 | \tcache       map[int]*RotaryCache\n",
+          "full_function": "type RotaryEmbeddings struct {\n\tdim         int\n\tmaxSeqLen   int\n\tbase        float64\n\tscale       bool\n\tcache       map[int]*RotaryCache\n\tsinCosCache *Tensor\n\tmu          sync.RWMutex\n}",
+          "symbol_name": "RotaryEmbeddings",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \tUseFlash bool    `json:\"use_flash\"`\n    20 | \tScale    float64 `json:\"scale\"`\n    21 | }\n    22 | \n    23 | // FeedForwardConfig represents feed-forward network configuration\n→   24 | type FeedForwardConfig struct {\n    25 | \tHiddenSize   int     `json:\"hidden_size\"`\n    26 | \tIntermediate int     `json:\"intermediate_size\"`\n    27 | \tDropout      float64 `json:\"dropout\"`\n    28 | \tActivation   string  `json:\"activation\"`\n    29 | \tUseBias      bool    `json:\"use_bias\"`\n",
+          "full_function": "type FeedForwardConfig struct {\n\tHiddenSize   int     `json:\"hidden_size\"`\n\tIntermediate int     `json:\"intermediate_size\"`\n\tDropout      float64 `json:\"dropout\"`\n\tActivation   string  `json:\"activation\"`\n\tUseBias      bool    `json:\"use_bias\"`\n}",
+          "symbol_name": "FeedForwardConfig",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 74,
+          "code_snippet": "    69 | \tShape        []int     `json:\"shape\"`\n    70 | \tRequiresGrad bool      `json:\"requires_grad\"`\n    71 | }\n    72 | \n    73 | // MultiHeadAttention implements multi-head attention mechanism\n→   74 | type MultiHeadAttention struct {\n    75 | \tconfig        AttentionConfig\n    76 | \thiddenSize    int\n    77 | \theadDim       int\n    78 | \tqueryWeights  *Tensor\n    79 | \tkeyWeights    *Tensor\n",
+          "full_function": "type MultiHeadAttention struct {\n\tconfig        AttentionConfig\n\thiddenSize    int\n\theadDim       int\n\tqueryWeights  *Tensor\n\tkeyWeights    *Tensor\n\tvalueWeights  *Tensor\n\toutputWeights *Tensor\n\tbias          *Tensor\n}",
+          "symbol_name": "MultiHeadAttention",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 86,
+          "code_snippet": "    81 | \toutputWeights *Tensor\n    82 | \tbias          *Tensor\n    83 | }\n    84 | \n    85 | // FeedForwardNetwork implements the position-wise feed-forward network\n→   86 | type FeedForwardNetwork struct {\n    87 | \tconfig       FeedForwardConfig\n    88 | \tweight1      *Tensor\n    89 | \tbias1        *Tensor\n    90 | \tweight2      *Tensor\n    91 | \tbias2        *Tensor\n",
+          "full_function": "type FeedForwardNetwork struct {\n\tconfig       FeedForwardConfig\n\tweight1      *Tensor\n\tbias1        *Tensor\n\tweight2      *Tensor\n\tbias2        *Tensor\n\thiddenSize   int\n\tintermediate int\n}",
+          "symbol_name": "FeedForwardNetwork",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 97,
+          "code_snippet": "    92 | \thiddenSize   int\n    93 | \tintermediate int\n    94 | }\n    95 | \n    96 | // EmbeddingLayer represents token embeddings\n→   97 | type EmbeddingLayer struct {\n    98 | \tvocabSize  int\n    99 | \thiddenSize int\n   100 | \tweight     *Tensor\n   101 | }\n   102 | \n",
+          "full_function": "type EmbeddingLayer struct {\n\tvocabSize  int\n\thiddenSize int\n\tweight     *Tensor\n}",
+          "symbol_name": "EmbeddingLayer",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 249,
+          "code_snippet": "   244 | \n   245 | \treturn output, nil\n   246 | }\n   247 | \n   248 | // NewMultiHeadAttention creates a new multi-head attention mechanism\n→  249 | func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {\n   250 | \theadDim := config.HeadDim\n   251 | \tif headDim == 0 {\n   252 | \t\theadDim = hiddenSize / config.NumHeads\n   253 | \t}\n   254 | \n",
+          "full_function": "func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {\n\theadDim := config.HeadDim\n\tif headDim == 0 {\n\t\theadDim = hiddenSize / config.NumHeads\n\t}\n\n\treturn \u0026MultiHeadAttention{\n\t\tconfig:        config,\n\t\thiddenSize:    hiddenSize,\n\t\theadDim:       headDim,\n\t\tqueryWeights:  t.randn(hiddenSize, hiddenSize),\n\t\tkeyWeights:    t.randn(hiddenSize, hiddenSize),\n\t\tvalueWeights:  t.randn(hiddenSize, hiddenSize),\n\t\toutputWeights: t.randn(hiddenSize, hiddenSize),\n\t\tbias:          t.zeros(hiddenSize),\n\t}\n}",
+          "symbol_name": "NewMultiHeadAttention",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 322,
+          "code_snippet": "   317 | \n   318 | \treturn output, nil\n   319 | }\n   320 | \n   321 | // NewFeedForwardNetwork creates a new feed-forward network\n→  322 | func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {\n   323 | \treturn \u0026FeedForwardNetwork{\n   324 | \t\tconfig:       config,\n   325 | \t\tweight1:      t.randn(hiddenSize, config.Intermediate),\n   326 | \t\tbias1:        t.zeros(config.Intermediate),\n   327 | \t\tweight2:      t.randn(config.Intermediate, hiddenSize),\n",
+          "full_function": "func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {\n\treturn \u0026FeedForwardNetwork{\n\t\tconfig:       config,\n\t\tweight1:      t.randn(hiddenSize, config.Intermediate),\n\t\tbias1:        t.zeros(config.Intermediate),\n\t\tweight2:      t.randn(config.Intermediate, hiddenSize),\n\t\tbias2:        t.zeros(hiddenSize),\n\t\thiddenSize:   hiddenSize,\n\t\tintermediate: config.Intermediate,\n\t}\n}",
+          "symbol_name": "NewFeedForwardNetwork",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 357,
+          "code_snippet": "   352 | \n   353 | \treturn output, nil\n   354 | }\n   355 | \n   356 | // NewEmbeddingLayer creates a new embedding layer\n→  357 | func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {\n   358 | \treturn \u0026EmbeddingLayer{\n   359 | \t\tvocabSize:  vocabSize,\n   360 | \t\thiddenSize: hiddenSize,\n   361 | \t\tweight:     t.randn(vocabSize, hiddenSize),\n   362 | \t}\n",
+          "full_function": "func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {\n\treturn \u0026EmbeddingLayer{\n\t\tvocabSize:  vocabSize,\n\t\thiddenSize: hiddenSize,\n\t\tweight:     t.randn(vocabSize, hiddenSize),\n\t}\n}",
+          "symbol_name": "NewEmbeddingLayer",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\analytics\\performance.go",
+          "line_number": 23,
+          "code_snippet": "    18 | \t\tcmd.Println(\"  P95 Latency: 0ms\")\n    19 | \t\treturn nil\n    20 | \t},\n    21 | }\n    22 | \n→   23 | func init() {\n    24 | \tAnalyticsCmd.AddCommand(performanceCmd)\n    25 | }\n    26 | \n",
+          "full_function": "func init() {\n\tAnalyticsCmd.AddCommand(performanceCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "analytics",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\crush\\parallel_processor.go",
+          "line_number": 625,
+          "code_snippet": "   620 | \tas.stats.ScaleDownEvents++\n   621 | \tnow := time.Now()\n   622 | \tas.stats.LastScalingTime = \u0026now\n   623 | }\n   624 | \n→  625 | func min(a, b int) int {\n   626 | \tif a \u003c b {\n   627 | \t\treturn a\n   628 | \t}\n   629 | \treturn b\n   630 | }\n",
+          "full_function": "func min(a, b int) int {\n\tif a \u003c b {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "min",
+          "package_name": "crush",
+          "dependencies": [
+            "context",
+            "fmt",
+            "runtime",
+            "sync",
+            "sync/atomic",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\crush\\parallel_processor.go",
+          "line_number": 632,
+          "code_snippet": "   627 | \t\treturn a\n   628 | \t}\n   629 | \treturn b\n   630 | }\n   631 | \n→  632 | func max(a, b int) int {\n   633 | \tif a \u003e b {\n   634 | \t\treturn a\n   635 | \t}\n   636 | \treturn b\n   637 | }\n",
+          "full_function": "func max(a, b int) int {\n\tif a \u003e b {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "max",
+          "package_name": "crush",
+          "dependencies": [
+            "context",
+            "fmt",
+            "runtime",
+            "sync",
+            "sync/atomic",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        }
+      ],
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "10-30 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    }
+  ],
+  "high": null,
+  "medium": null,
+  "low": null,
+  "total_gaps": 3,
+  "score": 85,
+  "auto_fixable": 0,
+  "manual": 3,
+  "top_priorities": [
+    {
+      "type": "Testes PASSAM",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Testes falharam",
+      "suggestion": "Corrija os testes. Use 'go test -v ./...'",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-11-30-22-tests.log"
+      ],
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": false,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "",
+        "priority": 0,
+        "risk_level": "",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "Codigo compila",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Nao compila: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+      "suggestion": "Corrija os erros de compilacao listados",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "non_fixable_reason": "BUSINESS_LOGIC",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "Variavel - depende dos erros",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log completo: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-11-30-20-compilation.log",
+        "",
+        "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies",
+        ""
+      ],
+      "non_fixable_reason": "BUSINESS_LOGIC",
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "5-15 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "No Code Conflicts",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Conflitos de declaracao detectados",
+      "suggestion": "Remova ou renomeie as declaracoes duplicadas",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": true,
+        "requires_review": true,
+        "manual_steps": "1. Identifique qual declaracao manter\n2. Remova ou renomeie as duplicatas\n3. Atualize referencias",
+        "non_fixable_reason": "ARCHITECTURAL",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "15-30 minutos",
+        "confidence": 0
+      },
+      "examples": [
+        "cli: 'init' declarado em ai.go, generate.go, monitor.go, root.go, state.go, template.go, version.go",
+        "transformer: 'NewMultiHeadAttention' declarado em attention.go, transformer.go",
+        "transformer: 'NewEmbeddingLayer' declarado em embeddings.go, transformer.go",
+        "transformer: 'RotaryEmbeddings' declarado em attention.go, positional_encoding.go",
+        "transformer: 'FeedForwardConfig' declarado em feedforward.go, transformer.go",
+        "transformer: 'MultiHeadAttention' declarado em attention.go, transformer.go",
+        "transformer: 'EmbeddingLayer' declarado em embeddings.go, transformer.go",
+        "transformer: 'FeedForwardNetwork' declarado em feedforward.go, transformer.go",
+        "transformer: 'NewFeedForwardNetwork' declarado em feedforward.go, transformer.go",
+        "analytics: 'init' declarado em metrics.go, performance.go",
+        "crush: 'min' declarado em batch_processor.go, parallel_processor.go",
+        "crush: 'max' declarado em batch_processor.go, parallel_processor.go"
+      ],
+      "non_fixable_reason": "ARCHITECTURAL",
+      "code_contexts": [
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\state\\store\\conflict_resolver.go",
+          "line_number": 622,
+          "code_snippet": "   617 | \t\treturn a\n   618 | \t}\n   619 | \treturn b\n   620 | }\n   621 | \n→  622 | func max(a, b time.Time) time.Time {\n   623 | \tif a.After(b) {\n   624 | \t\treturn a\n   625 | \t}\n   626 | \treturn b\n   627 | }\n",
+          "full_function": "func max(a, b time.Time) time.Time {\n\tif a.After(b) {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "max",
+          "package_name": "store",
+          "dependencies": [
+            "context",
+            "fmt",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\generate.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"MCP project generation initiated\")\n    40 | \t\treturn nil\n    41 | \t},\n    42 | }\n    43 | \n→   44 | func init() {\n    45 | \trootCmd.AddCommand(generateCmd)\n    46 | \tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\n    47 | \tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\n    48 | \tgenerateCmd.MarkFlagRequired(\"template\")\n    49 | }\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(generateCmd)\n\tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\n\tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\n\tgenerateCmd.MarkFlagRequired(\"template\")\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\monitor.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \t\tcmd.Println(\"System status: Operational\")\n    20 | \t\treturn nil\n    21 | \t},\n    22 | }\n    23 | \n→   24 | func init() {\n    25 | \trootCmd.AddCommand(monitorCmd)\n    26 | }\n    27 | \n    28 | // SetMonitoringService sets the monitoring service\n    29 | func SetMonitoringService(service *services.MonitoringAppService) {\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(monitorCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\root.go",
+          "line_number": 37,
+          "code_snippet": "    32 | \t\tos.Exit(1)\n    33 | \t}\n    34 | }\n    35 | \n    36 | // init initializes the CLI\n→   37 | func init() {\n    38 | \trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\n    39 | \trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\n    40 | \n    41 | \t// Add subcommand groups\n    42 | \trootCmd.AddCommand(analytics.AnalyticsCmd)\n",
+          "full_function": "func init() {\n\trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\n\trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\n\n\t// Add subcommand groups\n\trootCmd.AddCommand(analytics.AnalyticsCmd)\n\trootCmd.AddCommand(ci.CICmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "os",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\state.go",
+          "line_number": 20,
+          "code_snippet": "    15 | \t\tcmd.Println(\"State management - service implementation pending\")\n    16 | \t\treturn nil\n    17 | \t},\n    18 | }\n    19 | \n→   20 | func init() {\n    21 | \trootCmd.AddCommand(stateCmd)\n    22 | }\n    23 | \n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(stateCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\template.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"Template created\")\n    40 | \t\treturn nil\n    41 | \t},\n    42 | }\n    43 | \n→   44 | func init() {\n    45 | \trootCmd.AddCommand(templateCmd)\n    46 | \ttemplateCmd.AddCommand(templateListCmd)\n    47 | \ttemplateCmd.AddCommand(templateCreateCmd)\n    48 | \ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\n    49 | \ttemplateCreateCmd.MarkFlagRequired(\"name\")\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(templateCmd)\n\ttemplateCmd.AddCommand(templateListCmd)\n\ttemplateCmd.AddCommand(templateCreateCmd)\n\ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\n\ttemplateCreateCmd.MarkFlagRequired(\"name\")\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\version.go",
+          "line_number": 21,
+          "code_snippet": "    16 | \t\tfmt.Printf(\"Version: %s\\n\", Version)\n    17 | \t\tfmt.Printf(\"Build Date: %s\\n\", BuildDate)\n    18 | \t},\n    19 | }\n    20 | \n→   21 | func init() {\n    22 | \trootCmd.AddCommand(versionCmd)\n    23 | }\n    24 | \n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(versionCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\positional_encoding.go",
+          "line_number": 57,
+          "code_snippet": "    52 | \tmu           sync.RWMutex\n    53 | \tcache        map[int]*Tensor\n    54 | }\n    55 | \n    56 | // RotaryEmbeddings implements rotary positional embeddings (RoPE)\n→   57 | type RotaryEmbeddings struct {\n    58 | \tdim         int\n    59 | \tmaxSeqLen   int\n    60 | \tbase        float64\n    61 | \tscale       bool\n    62 | \tcache       map[int]*RotaryCache\n",
+          "full_function": "type RotaryEmbeddings struct {\n\tdim         int\n\tmaxSeqLen   int\n\tbase        float64\n\tscale       bool\n\tcache       map[int]*RotaryCache\n\tsinCosCache *Tensor\n\tmu          sync.RWMutex\n}",
+          "symbol_name": "RotaryEmbeddings",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \tUseFlash bool    `json:\"use_flash\"`\n    20 | \tScale    float64 `json:\"scale\"`\n    21 | }\n    22 | \n    23 | // FeedForwardConfig represents feed-forward network configuration\n→   24 | type FeedForwardConfig struct {\n    25 | \tHiddenSize   int     `json:\"hidden_size\"`\n    26 | \tIntermediate int     `json:\"intermediate_size\"`\n    27 | \tDropout      float64 `json:\"dropout\"`\n    28 | \tActivation   string  `json:\"activation\"`\n    29 | \tUseBias      bool    `json:\"use_bias\"`\n",
+          "full_function": "type FeedForwardConfig struct {\n\tHiddenSize   int     `json:\"hidden_size\"`\n\tIntermediate int     `json:\"intermediate_size\"`\n\tDropout      float64 `json:\"dropout\"`\n\tActivation   string  `json:\"activation\"`\n\tUseBias      bool    `json:\"use_bias\"`\n}",
+          "symbol_name": "FeedForwardConfig",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 74,
+          "code_snippet": "    69 | \tShape        []int     `json:\"shape\"`\n    70 | \tRequiresGrad bool      `json:\"requires_grad\"`\n    71 | }\n    72 | \n    73 | // MultiHeadAttention implements multi-head attention mechanism\n→   74 | type MultiHeadAttention struct {\n    75 | \tconfig        AttentionConfig\n    76 | \thiddenSize    int\n    77 | \theadDim       int\n    78 | \tqueryWeights  *Tensor\n    79 | \tkeyWeights    *Tensor\n",
+          "full_function": "type MultiHeadAttention struct {\n\tconfig        AttentionConfig\n\thiddenSize    int\n\theadDim       int\n\tqueryWeights  *Tensor\n\tkeyWeights    *Tensor\n\tvalueWeights  *Tensor\n\toutputWeights *Tensor\n\tbias          *Tensor\n}",
+          "symbol_name": "MultiHeadAttention",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 86,
+          "code_snippet": "    81 | \toutputWeights *Tensor\n    82 | \tbias          *Tensor\n    83 | }\n    84 | \n    85 | // FeedForwardNetwork implements the position-wise feed-forward network\n→   86 | type FeedForwardNetwork struct {\n    87 | \tconfig       FeedForwardConfig\n    88 | \tweight1      *Tensor\n    89 | \tbias1        *Tensor\n    90 | \tweight2      *Tensor\n    91 | \tbias2        *Tensor\n",
+          "full_function": "type FeedForwardNetwork struct {\n\tconfig       FeedForwardConfig\n\tweight1      *Tensor\n\tbias1        *Tensor\n\tweight2      *Tensor\n\tbias2        *Tensor\n\thiddenSize   int\n\tintermediate int\n}",
+          "symbol_name": "FeedForwardNetwork",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 97,
+          "code_snippet": "    92 | \thiddenSize   int\n    93 | \tintermediate int\n    94 | }\n    95 | \n    96 | // EmbeddingLayer represents token embeddings\n→   97 | type EmbeddingLayer struct {\n    98 | \tvocabSize  int\n    99 | \thiddenSize int\n   100 | \tweight     *Tensor\n   101 | }\n   102 | \n",
+          "full_function": "type EmbeddingLayer struct {\n\tvocabSize  int\n\thiddenSize int\n\tweight     *Tensor\n}",
+          "symbol_name": "EmbeddingLayer",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 249,
+          "code_snippet": "   244 | \n   245 | \treturn output, nil\n   246 | }\n   247 | \n   248 | // NewMultiHeadAttention creates a new multi-head attention mechanism\n→  249 | func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {\n   250 | \theadDim := config.HeadDim\n   251 | \tif headDim == 0 {\n   252 | \t\theadDim = hiddenSize / config.NumHeads\n   253 | \t}\n   254 | \n",
+          "full_function": "func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {\n\theadDim := config.HeadDim\n\tif headDim == 0 {\n\t\theadDim = hiddenSize / config.NumHeads\n\t}\n\n\treturn \u0026MultiHeadAttention{\n\t\tconfig:        config,\n\t\thiddenSize:    hiddenSize,\n\t\theadDim:       headDim,\n\t\tqueryWeights:  t.randn(hiddenSize, hiddenSize),\n\t\tkeyWeights:    t.randn(hiddenSize, hiddenSize),\n\t\tvalueWeights:  t.randn(hiddenSize, hiddenSize),\n\t\toutputWeights: t.randn(hiddenSize, hiddenSize),\n\t\tbias:          t.zeros(hiddenSize),\n\t}\n}",
+          "symbol_name": "NewMultiHeadAttention",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 322,
+          "code_snippet": "   317 | \n   318 | \treturn output, nil\n   319 | }\n   320 | \n   321 | // NewFeedForwardNetwork creates a new feed-forward network\n→  322 | func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {\n   323 | \treturn \u0026FeedForwardNetwork{\n   324 | \t\tconfig:       config,\n   325 | \t\tweight1:      t.randn(hiddenSize, config.Intermediate),\n   326 | \t\tbias1:        t.zeros(config.Intermediate),\n   327 | \t\tweight2:      t.randn(config.Intermediate, hiddenSize),\n",
+          "full_function": "func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {\n\treturn \u0026FeedForwardNetwork{\n\t\tconfig:       config,\n\t\tweight1:      t.randn(hiddenSize, config.Intermediate),\n\t\tbias1:        t.zeros(config.Intermediate),\n\t\tweight2:      t.randn(config.Intermediate, hiddenSize),\n\t\tbias2:        t.zeros(hiddenSize),\n\t\thiddenSize:   hiddenSize,\n\t\tintermediate: config.Intermediate,\n\t}\n}",
+          "symbol_name": "NewFeedForwardNetwork",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 357,
+          "code_snippet": "   352 | \n   353 | \treturn output, nil\n   354 | }\n   355 | \n   356 | // NewEmbeddingLayer creates a new embedding layer\n→  357 | func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {\n   358 | \treturn \u0026EmbeddingLayer{\n   359 | \t\tvocabSize:  vocabSize,\n   360 | \t\thiddenSize: hiddenSize,\n   361 | \t\tweight:     t.randn(vocabSize, hiddenSize),\n   362 | \t}\n",
+          "full_function": "func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {\n\treturn \u0026EmbeddingLayer{\n\t\tvocabSize:  vocabSize,\n\t\thiddenSize: hiddenSize,\n\t\tweight:     t.randn(vocabSize, hiddenSize),\n\t}\n}",
+          "symbol_name": "NewEmbeddingLayer",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\analytics\\performance.go",
+          "line_number": 23,
+          "code_snippet": "    18 | \t\tcmd.Println(\"  P95 Latency: 0ms\")\n    19 | \t\treturn nil\n    20 | \t},\n    21 | }\n    22 | \n→   23 | func init() {\n    24 | \tAnalyticsCmd.AddCommand(performanceCmd)\n    25 | }\n    26 | \n",
+          "full_function": "func init() {\n\tAnalyticsCmd.AddCommand(performanceCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "analytics",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\crush\\parallel_processor.go",
+          "line_number": 625,
+          "code_snippet": "   620 | \tas.stats.ScaleDownEvents++\n   621 | \tnow := time.Now()\n   622 | \tas.stats.LastScalingTime = \u0026now\n   623 | }\n   624 | \n→  625 | func min(a, b int) int {\n   626 | \tif a \u003c b {\n   627 | \t\treturn a\n   628 | \t}\n   629 | \treturn b\n   630 | }\n",
+          "full_function": "func min(a, b int) int {\n\tif a \u003c b {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "min",
+          "package_name": "crush",
+          "dependencies": [
+            "context",
+            "fmt",
+            "runtime",
+            "sync",
+            "sync/atomic",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\crush\\parallel_processor.go",
+          "line_number": 632,
+          "code_snippet": "   627 | \t\treturn a\n   628 | \t}\n   629 | \treturn b\n   630 | }\n   631 | \n→  632 | func max(a, b int) int {\n   633 | \tif a \u003e b {\n   634 | \t\treturn a\n   635 | \t}\n   636 | \treturn b\n   637 | }\n",
+          "full_function": "func max(a, b int) int {\n\tif a \u003e b {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "max",
+          "package_name": "crush",
+          "dependencies": [
+            "context",
+            "fmt",
+            "runtime",
+            "sync",
+            "sync/atomic",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        }
+      ],
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "10-30 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    }
+  ],
+  "quick_wins": null,
+  "blockers": [
+    {
+      "type": "No Code Conflicts",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Conflitos de declaracao detectados",
+      "suggestion": "Remova ou renomeie as declaracoes duplicadas",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": true,
+        "requires_review": true,
+        "manual_steps": "1. Identifique qual declaracao manter\n2. Remova ou renomeie as duplicatas\n3. Atualize referencias",
+        "non_fixable_reason": "ARCHITECTURAL",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "15-30 minutos",
+        "confidence": 0
+      },
+      "examples": [
+        "cli: 'init' declarado em ai.go, generate.go, monitor.go, root.go, state.go, template.go, version.go",
+        "transformer: 'NewMultiHeadAttention' declarado em attention.go, transformer.go",
+        "transformer: 'NewEmbeddingLayer' declarado em embeddings.go, transformer.go",
+        "transformer: 'RotaryEmbeddings' declarado em attention.go, positional_encoding.go",
+        "transformer: 'FeedForwardConfig' declarado em feedforward.go, transformer.go",
+        "transformer: 'MultiHeadAttention' declarado em attention.go, transformer.go",
+        "transformer: 'EmbeddingLayer' declarado em embeddings.go, transformer.go",
+        "transformer: 'FeedForwardNetwork' declarado em feedforward.go, transformer.go",
+        "transformer: 'NewFeedForwardNetwork' declarado em feedforward.go, transformer.go",
+        "analytics: 'init' declarado em metrics.go, performance.go",
+        "crush: 'min' declarado em batch_processor.go, parallel_processor.go",
+        "crush: 'max' declarado em batch_processor.go, parallel_processor.go"
+      ],
+      "non_fixable_reason": "ARCHITECTURAL",
+      "code_contexts": [
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\state\\store\\conflict_resolver.go",
+          "line_number": 622,
+          "code_snippet": "   617 | \t\treturn a\n   618 | \t}\n   619 | \treturn b\n   620 | }\n   621 | \n→  622 | func max(a, b time.Time) time.Time {\n   623 | \tif a.After(b) {\n   624 | \t\treturn a\n   625 | \t}\n   626 | \treturn b\n   627 | }\n",
+          "full_function": "func max(a, b time.Time) time.Time {\n\tif a.After(b) {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "max",
+          "package_name": "store",
+          "dependencies": [
+            "context",
+            "fmt",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\generate.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"MCP project generation initiated\")\n    40 | \t\treturn nil\n    41 | \t},\n    42 | }\n    43 | \n→   44 | func init() {\n    45 | \trootCmd.AddCommand(generateCmd)\n    46 | \tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\n    47 | \tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\n    48 | \tgenerateCmd.MarkFlagRequired(\"template\")\n    49 | }\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(generateCmd)\n\tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\n\tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\n\tgenerateCmd.MarkFlagRequired(\"template\")\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\monitor.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \t\tcmd.Println(\"System status: Operational\")\n    20 | \t\treturn nil\n    21 | \t},\n    22 | }\n    23 | \n→   24 | func init() {\n    25 | \trootCmd.AddCommand(monitorCmd)\n    26 | }\n    27 | \n    28 | // SetMonitoringService sets the monitoring service\n    29 | func SetMonitoringService(service *services.MonitoringAppService) {\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(monitorCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\root.go",
+          "line_number": 37,
+          "code_snippet": "    32 | \t\tos.Exit(1)\n    33 | \t}\n    34 | }\n    35 | \n    36 | // init initializes the CLI\n→   37 | func init() {\n    38 | \trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\n    39 | \trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\n    40 | \n    41 | \t// Add subcommand groups\n    42 | \trootCmd.AddCommand(analytics.AnalyticsCmd)\n",
+          "full_function": "func init() {\n\trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\n\trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\n\n\t// Add subcommand groups\n\trootCmd.AddCommand(analytics.AnalyticsCmd)\n\trootCmd.AddCommand(ci.CICmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "os",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\state.go",
+          "line_number": 20,
+          "code_snippet": "    15 | \t\tcmd.Println(\"State management - service implementation pending\")\n    16 | \t\treturn nil\n    17 | \t},\n    18 | }\n    19 | \n→   20 | func init() {\n    21 | \trootCmd.AddCommand(stateCmd)\n    22 | }\n    23 | \n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(stateCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\template.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"Template created\")\n    40 | \t\treturn nil\n    41 | \t},\n    42 | }\n    43 | \n→   44 | func init() {\n    45 | \trootCmd.AddCommand(templateCmd)\n    46 | \ttemplateCmd.AddCommand(templateListCmd)\n    47 | \ttemplateCmd.AddCommand(templateCreateCmd)\n    48 | \ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\n    49 | \ttemplateCreateCmd.MarkFlagRequired(\"name\")\n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(templateCmd)\n\ttemplateCmd.AddCommand(templateListCmd)\n\ttemplateCmd.AddCommand(templateCreateCmd)\n\ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\n\ttemplateCreateCmd.MarkFlagRequired(\"name\")\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\version.go",
+          "line_number": 21,
+          "code_snippet": "    16 | \t\tfmt.Printf(\"Version: %s\\n\", Version)\n    17 | \t\tfmt.Printf(\"Build Date: %s\\n\", BuildDate)\n    18 | \t},\n    19 | }\n    20 | \n→   21 | func init() {\n    22 | \trootCmd.AddCommand(versionCmd)\n    23 | }\n    24 | \n",
+          "full_function": "func init() {\n\trootCmd.AddCommand(versionCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\positional_encoding.go",
+          "line_number": 57,
+          "code_snippet": "    52 | \tmu           sync.RWMutex\n    53 | \tcache        map[int]*Tensor\n    54 | }\n    55 | \n    56 | // RotaryEmbeddings implements rotary positional embeddings (RoPE)\n→   57 | type RotaryEmbeddings struct {\n    58 | \tdim         int\n    59 | \tmaxSeqLen   int\n    60 | \tbase        float64\n    61 | \tscale       bool\n    62 | \tcache       map[int]*RotaryCache\n",
+          "full_function": "type RotaryEmbeddings struct {\n\tdim         int\n\tmaxSeqLen   int\n\tbase        float64\n\tscale       bool\n\tcache       map[int]*RotaryCache\n\tsinCosCache *Tensor\n\tmu          sync.RWMutex\n}",
+          "symbol_name": "RotaryEmbeddings",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \tUseFlash bool    `json:\"use_flash\"`\n    20 | \tScale    float64 `json:\"scale\"`\n    21 | }\n    22 | \n    23 | // FeedForwardConfig represents feed-forward network configuration\n→   24 | type FeedForwardConfig struct {\n    25 | \tHiddenSize   int     `json:\"hidden_size\"`\n    26 | \tIntermediate int     `json:\"intermediate_size\"`\n    27 | \tDropout      float64 `json:\"dropout\"`\n    28 | \tActivation   string  `json:\"activation\"`\n    29 | \tUseBias      bool    `json:\"use_bias\"`\n",
+          "full_function": "type FeedForwardConfig struct {\n\tHiddenSize   int     `json:\"hidden_size\"`\n\tIntermediate int     `json:\"intermediate_size\"`\n\tDropout      float64 `json:\"dropout\"`\n\tActivation   string  `json:\"activation\"`\n\tUseBias      bool    `json:\"use_bias\"`\n}",
+          "symbol_name": "FeedForwardConfig",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 74,
+          "code_snippet": "    69 | \tShape        []int     `json:\"shape\"`\n    70 | \tRequiresGrad bool      `json:\"requires_grad\"`\n    71 | }\n    72 | \n    73 | // MultiHeadAttention implements multi-head attention mechanism\n→   74 | type MultiHeadAttention struct {\n    75 | \tconfig        AttentionConfig\n    76 | \thiddenSize    int\n    77 | \theadDim       int\n    78 | \tqueryWeights  *Tensor\n    79 | \tkeyWeights    *Tensor\n",
+          "full_function": "type MultiHeadAttention struct {\n\tconfig        AttentionConfig\n\thiddenSize    int\n\theadDim       int\n\tqueryWeights  *Tensor\n\tkeyWeights    *Tensor\n\tvalueWeights  *Tensor\n\toutputWeights *Tensor\n\tbias          *Tensor\n}",
+          "symbol_name": "MultiHeadAttention",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 86,
+          "code_snippet": "    81 | \toutputWeights *Tensor\n    82 | \tbias          *Tensor\n    83 | }\n    84 | \n    85 | // FeedForwardNetwork implements the position-wise feed-forward network\n→   86 | type FeedForwardNetwork struct {\n    87 | \tconfig       FeedForwardConfig\n    88 | \tweight1      *Tensor\n    89 | \tbias1        *Tensor\n    90 | \tweight2      *Tensor\n    91 | \tbias2        *Tensor\n",
+          "full_function": "type FeedForwardNetwork struct {\n\tconfig       FeedForwardConfig\n\tweight1      *Tensor\n\tbias1        *Tensor\n\tweight2      *Tensor\n\tbias2        *Tensor\n\thiddenSize   int\n\tintermediate int\n}",
+          "symbol_name": "FeedForwardNetwork",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 97,
+          "code_snippet": "    92 | \thiddenSize   int\n    93 | \tintermediate int\n    94 | }\n    95 | \n    96 | // EmbeddingLayer represents token embeddings\n→   97 | type EmbeddingLayer struct {\n    98 | \tvocabSize  int\n    99 | \thiddenSize int\n   100 | \tweight     *Tensor\n   101 | }\n   102 | \n",
+          "full_function": "type EmbeddingLayer struct {\n\tvocabSize  int\n\thiddenSize int\n\tweight     *Tensor\n}",
+          "symbol_name": "EmbeddingLayer",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 249,
+          "code_snippet": "   244 | \n   245 | \treturn output, nil\n   246 | }\n   247 | \n   248 | // NewMultiHeadAttention creates a new multi-head attention mechanism\n→  249 | func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {\n   250 | \theadDim := config.HeadDim\n   251 | \tif headDim == 0 {\n   252 | \t\theadDim = hiddenSize / config.NumHeads\n   253 | \t}\n   254 | \n",
+          "full_function": "func NewMultiHeadAttention(config AttentionConfig, hiddenSize int) *MultiHeadAttention {\n\theadDim := config.HeadDim\n\tif headDim == 0 {\n\t\theadDim = hiddenSize / config.NumHeads\n\t}\n\n\treturn \u0026MultiHeadAttention{\n\t\tconfig:        config,\n\t\thiddenSize:    hiddenSize,\n\t\theadDim:       headDim,\n\t\tqueryWeights:  t.randn(hiddenSize, hiddenSize),\n\t\tkeyWeights:    t.randn(hiddenSize, hiddenSize),\n\t\tvalueWeights:  t.randn(hiddenSize, hiddenSize),\n\t\toutputWeights: t.randn(hiddenSize, hiddenSize),\n\t\tbias:          t.zeros(hiddenSize),\n\t}\n}",
+          "symbol_name": "NewMultiHeadAttention",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 322,
+          "code_snippet": "   317 | \n   318 | \treturn output, nil\n   319 | }\n   320 | \n   321 | // NewFeedForwardNetwork creates a new feed-forward network\n→  322 | func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {\n   323 | \treturn \u0026FeedForwardNetwork{\n   324 | \t\tconfig:       config,\n   325 | \t\tweight1:      t.randn(hiddenSize, config.Intermediate),\n   326 | \t\tbias1:        t.zeros(config.Intermediate),\n   327 | \t\tweight2:      t.randn(config.Intermediate, hiddenSize),\n",
+          "full_function": "func NewFeedForwardNetwork(config FeedForwardConfig, hiddenSize int) *FeedForwardNetwork {\n\treturn \u0026FeedForwardNetwork{\n\t\tconfig:       config,\n\t\tweight1:      t.randn(hiddenSize, config.Intermediate),\n\t\tbias1:        t.zeros(config.Intermediate),\n\t\tweight2:      t.randn(config.Intermediate, hiddenSize),\n\t\tbias2:        t.zeros(hiddenSize),\n\t\thiddenSize:   hiddenSize,\n\t\tintermediate: config.Intermediate,\n\t}\n}",
+          "symbol_name": "NewFeedForwardNetwork",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\transformer\\transformer.go",
+          "line_number": 357,
+          "code_snippet": "   352 | \n   353 | \treturn output, nil\n   354 | }\n   355 | \n   356 | // NewEmbeddingLayer creates a new embedding layer\n→  357 | func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {\n   358 | \treturn \u0026EmbeddingLayer{\n   359 | \t\tvocabSize:  vocabSize,\n   360 | \t\thiddenSize: hiddenSize,\n   361 | \t\tweight:     t.randn(vocabSize, hiddenSize),\n   362 | \t}\n",
+          "full_function": "func NewEmbeddingLayer(vocabSize, hiddenSize int) *EmbeddingLayer {\n\treturn \u0026EmbeddingLayer{\n\t\tvocabSize:  vocabSize,\n\t\thiddenSize: hiddenSize,\n\t\tweight:     t.randn(vocabSize, hiddenSize),\n\t}\n}",
+          "symbol_name": "NewEmbeddingLayer",
+          "package_name": "transformer",
+          "dependencies": [
+            "context",
+            "fmt",
+            "math",
+            "sync",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\analytics\\performance.go",
+          "line_number": 23,
+          "code_snippet": "    18 | \t\tcmd.Println(\"  P95 Latency: 0ms\")\n    19 | \t\treturn nil\n    20 | \t},\n    21 | }\n    22 | \n→   23 | func init() {\n    24 | \tAnalyticsCmd.AddCommand(performanceCmd)\n    25 | }\n    26 | \n",
+          "full_function": "func init() {\n\tAnalyticsCmd.AddCommand(performanceCmd)\n}",
+          "symbol_name": "init",
+          "package_name": "analytics",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\crush\\parallel_processor.go",
+          "line_number": 625,
+          "code_snippet": "   620 | \tas.stats.ScaleDownEvents++\n   621 | \tnow := time.Now()\n   622 | \tas.stats.LastScalingTime = \u0026now\n   623 | }\n   624 | \n→  625 | func min(a, b int) int {\n   626 | \tif a \u003c b {\n   627 | \t\treturn a\n   628 | \t}\n   629 | \treturn b\n   630 | }\n",
+          "full_function": "func min(a, b int) int {\n\tif a \u003c b {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "min",
+          "package_name": "crush",
+          "dependencies": [
+            "context",
+            "fmt",
+            "runtime",
+            "sync",
+            "sync/atomic",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\core\\crush\\parallel_processor.go",
+          "line_number": 632,
+          "code_snippet": "   627 | \t\treturn a\n   628 | \t}\n   629 | \treturn b\n   630 | }\n   631 | \n→  632 | func max(a, b int) int {\n   633 | \tif a \u003e b {\n   634 | \t\treturn a\n   635 | \t}\n   636 | \treturn b\n   637 | }\n",
+          "full_function": "func max(a, b int) int {\n\tif a \u003e b {\n\t\treturn a\n\t}\n\treturn b\n}",
+          "symbol_name": "max",
+          "package_name": "crush",
+          "dependencies": [
+            "context",
+            "fmt",
+            "runtime",
+            "sync",
+            "sync/atomic",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        }
+      ],
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "10-30 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "Codigo compila",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Nao compila: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+      "suggestion": "Corrija os erros de compilacao listados",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "non_fixable_reason": "BUSINESS_LOGIC",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "Variavel - depende dos erros",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log completo: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-11-30-20-compilation.log",
+        "",
+        "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies",
+        ""
+      ],
+      "non_fixable_reason": "BUSINESS_LOGIC",
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "5-15 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    }
+  ],
+  "technical_debt": null,
+  "recommended_tools": null,
+  "next_steps": [
+    "🔴 URGENTE: Resolver 2 bloqueador(es)"
+  ],
+  "estimated_effort": "45m"
+}

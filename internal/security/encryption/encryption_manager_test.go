@@ -214,4 +214,3 @@ func TestEncryptionManager_SignVerify(t *testing.T) {
 	invalid = manager.Verify(data, wrongSignature, publicKey)
 	assert.False(t, invalid)
 }
-

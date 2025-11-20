@@ -1,0 +1,709 @@
+{
+  "project_name": "mcp-hulk",
+  "project_path": "E:\\vertikon\\.templates\\mcp-hulk",
+  "timestamp": "2025-11-20 12:34:22",
+  "validator_version": "9.4",
+  "critical": [
+    {
+      "type": "Testes PASSAM",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Testes falharam",
+      "suggestion": "Corrija os testes. Use 'go test -v ./...'",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-12-34-10-tests.log"
+      ],
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": false,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "",
+        "priority": 0,
+        "risk_level": "",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "Codigo compila",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Nao compila: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+      "suggestion": "Corrija os erros de compilacao listados",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "non_fixable_reason": "BUSINESS_LOGIC",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "Variavel - depende dos erros",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log completo: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-12-34-09-compilation.log",
+        "",
+        "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies",
+        ""
+      ],
+      "non_fixable_reason": "BUSINESS_LOGIC",
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "5-15 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "No Code Conflicts",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Conflitos de declaracao detectados",
+      "suggestion": "Remova ou renomeie as declaracoes duplicadas",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": true,
+        "requires_review": true,
+        "manual_steps": "1. Identifique qual declaracao manter\n2. Remova ou renomeie as duplicatas\n3. Atualize referencias",
+        "non_fixable_reason": "ARCHITECTURAL",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "15-30 minutos",
+        "confidence": 0
+      },
+      "examples": [
+        "cli: 'init' declarado em ai.go, generate.go, monitor.go, root.go, state.go, template.go, version.go",
+        "analytics: 'init' declarado em metrics.go, performance.go"
+      ],
+      "non_fixable_reason": "ARCHITECTURAL",
+      "code_contexts": [
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\generate.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"MCP project generation initiated\")\r\n    40 | \t\treturn nil\r\n    41 | \t},\r\n    42 | }\r\n    43 | \r\n→   44 | func init() {\r\n    45 | \trootCmd.AddCommand(generateCmd)\r\n    46 | \tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\r\n    47 | \tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\r\n    48 | \tgenerateCmd.MarkFlagRequired(\"template\")\r\n    49 | }\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(generateCmd)\r\n\tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\r\n\tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\r\n\tgenerateCmd.MarkFlagRequired(\"template\")\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\monitor.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \t\tcmd.Println(\"System status: Operational\")\r\n    20 | \t\treturn nil\r\n    21 | \t},\r\n    22 | }\r\n    23 | \r\n→   24 | func init() {\r\n    25 | \trootCmd.AddCommand(monitorCmd)\r\n    26 | }\r\n    27 | \r\n    28 | // SetMonitoringService sets the monitoring service\r\n    29 | func SetMonitoringService(service *services.MonitoringAppService) {\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(monitorCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\root.go",
+          "line_number": 39,
+          "code_snippet": "    34 | \t\tos.Exit(1)\r\n    35 | \t}\r\n    36 | }\r\n    37 | \r\n    38 | // init initializes the CLI\r\n→   39 | func init() {\r\n    40 | \trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\r\n    41 | \trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\r\n    42 | \r\n    43 | \t// Add subcommand groups\r\n    44 | \trootCmd.AddCommand(analytics.AnalyticsCmd)\r\n",
+          "full_function": "func init() {\r\n\trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\r\n\trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\r\n\r\n\t// Add subcommand groups\r\n\trootCmd.AddCommand(analytics.AnalyticsCmd)\r\n\trootCmd.AddCommand(ci.CICmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "os",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/interfaces/cli/analytics",
+            "github.com/vertikon/mcp-hulk/internal/interfaces/cli/ci",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\state.go",
+          "line_number": 20,
+          "code_snippet": "    15 | \t\tcmd.Println(\"State management - service implementation pending\")\r\n    16 | \t\treturn nil\r\n    17 | \t},\r\n    18 | }\r\n    19 | \r\n→   20 | func init() {\r\n    21 | \trootCmd.AddCommand(stateCmd)\r\n    22 | }\r\n    23 | \n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(stateCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\template.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"Template created\")\r\n    40 | \t\treturn nil\r\n    41 | \t},\r\n    42 | }\r\n    43 | \r\n→   44 | func init() {\r\n    45 | \trootCmd.AddCommand(templateCmd)\r\n    46 | \ttemplateCmd.AddCommand(templateListCmd)\r\n    47 | \ttemplateCmd.AddCommand(templateCreateCmd)\r\n    48 | \ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\r\n    49 | \ttemplateCreateCmd.MarkFlagRequired(\"name\")\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(templateCmd)\r\n\ttemplateCmd.AddCommand(templateListCmd)\r\n\ttemplateCmd.AddCommand(templateCreateCmd)\r\n\ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\r\n\ttemplateCreateCmd.MarkFlagRequired(\"name\")\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\version.go",
+          "line_number": 21,
+          "code_snippet": "    16 | \t\tfmt.Printf(\"Version: %s\\n\", Version)\r\n    17 | \t\tfmt.Printf(\"Build Date: %s\\n\", BuildDate)\r\n    18 | \t},\r\n    19 | }\r\n    20 | \r\n→   21 | func init() {\r\n    22 | \trootCmd.AddCommand(versionCmd)\r\n    23 | }\r\n    24 | \n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(versionCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\state\\store\\conflict_resolver.go",
+          "line_number": 622,
+          "code_snippet": "   617 | \t\treturn a\r\n   618 | \t}\r\n   619 | \treturn b\r\n   620 | }\r\n   621 | \r\n→  622 | func max(a, b time.Time) time.Time {\r\n   623 | \tif a.After(b) {\r\n   624 | \t\treturn a\r\n   625 | \t}\r\n   626 | \treturn b\r\n   627 | }\r\n",
+          "full_function": "func max(a, b time.Time) time.Time {\r\n\tif a.After(b) {\r\n\t\treturn a\r\n\t}\r\n\treturn b\r\n}\r",
+          "symbol_name": "max",
+          "package_name": "store",
+          "dependencies": [
+            "context",
+            "fmt",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\analytics\\performance.go",
+          "line_number": 23,
+          "code_snippet": "    18 | \t\tcmd.Println(\"  P95 Latency: 0ms\")\r\n    19 | \t\treturn nil\r\n    20 | \t},\r\n    21 | }\r\n    22 | \r\n→   23 | func init() {\r\n    24 | \tAnalyticsCmd.AddCommand(performanceCmd)\r\n    25 | }\r\n    26 | \n",
+          "full_function": "func init() {\r\n\tAnalyticsCmd.AddCommand(performanceCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "analytics",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        }
+      ],
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "10-30 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    }
+  ],
+  "high": null,
+  "medium": null,
+  "low": null,
+  "total_gaps": 3,
+  "score": 85,
+  "auto_fixable": 0,
+  "manual": 3,
+  "top_priorities": [
+    {
+      "type": "Testes PASSAM",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Testes falharam",
+      "suggestion": "Corrija os testes. Use 'go test -v ./...'",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-12-34-10-tests.log"
+      ],
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": false,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "",
+        "priority": 0,
+        "risk_level": "",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "Codigo compila",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Nao compila: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+      "suggestion": "Corrija os erros de compilacao listados",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "non_fixable_reason": "BUSINESS_LOGIC",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "Variavel - depende dos erros",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log completo: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-12-34-09-compilation.log",
+        "",
+        "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies",
+        ""
+      ],
+      "non_fixable_reason": "BUSINESS_LOGIC",
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "5-15 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "No Code Conflicts",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Conflitos de declaracao detectados",
+      "suggestion": "Remova ou renomeie as declaracoes duplicadas",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": true,
+        "requires_review": true,
+        "manual_steps": "1. Identifique qual declaracao manter\n2. Remova ou renomeie as duplicatas\n3. Atualize referencias",
+        "non_fixable_reason": "ARCHITECTURAL",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "15-30 minutos",
+        "confidence": 0
+      },
+      "examples": [
+        "cli: 'init' declarado em ai.go, generate.go, monitor.go, root.go, state.go, template.go, version.go",
+        "analytics: 'init' declarado em metrics.go, performance.go"
+      ],
+      "non_fixable_reason": "ARCHITECTURAL",
+      "code_contexts": [
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\generate.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"MCP project generation initiated\")\r\n    40 | \t\treturn nil\r\n    41 | \t},\r\n    42 | }\r\n    43 | \r\n→   44 | func init() {\r\n    45 | \trootCmd.AddCommand(generateCmd)\r\n    46 | \tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\r\n    47 | \tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\r\n    48 | \tgenerateCmd.MarkFlagRequired(\"template\")\r\n    49 | }\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(generateCmd)\r\n\tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\r\n\tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\r\n\tgenerateCmd.MarkFlagRequired(\"template\")\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\monitor.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \t\tcmd.Println(\"System status: Operational\")\r\n    20 | \t\treturn nil\r\n    21 | \t},\r\n    22 | }\r\n    23 | \r\n→   24 | func init() {\r\n    25 | \trootCmd.AddCommand(monitorCmd)\r\n    26 | }\r\n    27 | \r\n    28 | // SetMonitoringService sets the monitoring service\r\n    29 | func SetMonitoringService(service *services.MonitoringAppService) {\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(monitorCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\root.go",
+          "line_number": 39,
+          "code_snippet": "    34 | \t\tos.Exit(1)\r\n    35 | \t}\r\n    36 | }\r\n    37 | \r\n    38 | // init initializes the CLI\r\n→   39 | func init() {\r\n    40 | \trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\r\n    41 | \trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\r\n    42 | \r\n    43 | \t// Add subcommand groups\r\n    44 | \trootCmd.AddCommand(analytics.AnalyticsCmd)\r\n",
+          "full_function": "func init() {\r\n\trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\r\n\trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\r\n\r\n\t// Add subcommand groups\r\n\trootCmd.AddCommand(analytics.AnalyticsCmd)\r\n\trootCmd.AddCommand(ci.CICmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "os",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/interfaces/cli/analytics",
+            "github.com/vertikon/mcp-hulk/internal/interfaces/cli/ci",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\state.go",
+          "line_number": 20,
+          "code_snippet": "    15 | \t\tcmd.Println(\"State management - service implementation pending\")\r\n    16 | \t\treturn nil\r\n    17 | \t},\r\n    18 | }\r\n    19 | \r\n→   20 | func init() {\r\n    21 | \trootCmd.AddCommand(stateCmd)\r\n    22 | }\r\n    23 | \n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(stateCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\template.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"Template created\")\r\n    40 | \t\treturn nil\r\n    41 | \t},\r\n    42 | }\r\n    43 | \r\n→   44 | func init() {\r\n    45 | \trootCmd.AddCommand(templateCmd)\r\n    46 | \ttemplateCmd.AddCommand(templateListCmd)\r\n    47 | \ttemplateCmd.AddCommand(templateCreateCmd)\r\n    48 | \ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\r\n    49 | \ttemplateCreateCmd.MarkFlagRequired(\"name\")\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(templateCmd)\r\n\ttemplateCmd.AddCommand(templateListCmd)\r\n\ttemplateCmd.AddCommand(templateCreateCmd)\r\n\ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\r\n\ttemplateCreateCmd.MarkFlagRequired(\"name\")\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\version.go",
+          "line_number": 21,
+          "code_snippet": "    16 | \t\tfmt.Printf(\"Version: %s\\n\", Version)\r\n    17 | \t\tfmt.Printf(\"Build Date: %s\\n\", BuildDate)\r\n    18 | \t},\r\n    19 | }\r\n    20 | \r\n→   21 | func init() {\r\n    22 | \trootCmd.AddCommand(versionCmd)\r\n    23 | }\r\n    24 | \n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(versionCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\state\\store\\conflict_resolver.go",
+          "line_number": 622,
+          "code_snippet": "   617 | \t\treturn a\r\n   618 | \t}\r\n   619 | \treturn b\r\n   620 | }\r\n   621 | \r\n→  622 | func max(a, b time.Time) time.Time {\r\n   623 | \tif a.After(b) {\r\n   624 | \t\treturn a\r\n   625 | \t}\r\n   626 | \treturn b\r\n   627 | }\r\n",
+          "full_function": "func max(a, b time.Time) time.Time {\r\n\tif a.After(b) {\r\n\t\treturn a\r\n\t}\r\n\treturn b\r\n}\r",
+          "symbol_name": "max",
+          "package_name": "store",
+          "dependencies": [
+            "context",
+            "fmt",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\analytics\\performance.go",
+          "line_number": 23,
+          "code_snippet": "    18 | \t\tcmd.Println(\"  P95 Latency: 0ms\")\r\n    19 | \t\treturn nil\r\n    20 | \t},\r\n    21 | }\r\n    22 | \r\n→   23 | func init() {\r\n    24 | \tAnalyticsCmd.AddCommand(performanceCmd)\r\n    25 | }\r\n    26 | \n",
+          "full_function": "func init() {\r\n\tAnalyticsCmd.AddCommand(performanceCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "analytics",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        }
+      ],
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "10-30 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    }
+  ],
+  "quick_wins": null,
+  "blockers": [
+    {
+      "type": "No Code Conflicts",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Conflitos de declaracao detectados",
+      "suggestion": "Remova ou renomeie as declaracoes duplicadas",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": true,
+        "requires_review": true,
+        "manual_steps": "1. Identifique qual declaracao manter\n2. Remova ou renomeie as duplicatas\n3. Atualize referencias",
+        "non_fixable_reason": "ARCHITECTURAL",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "15-30 minutos",
+        "confidence": 0
+      },
+      "examples": [
+        "cli: 'init' declarado em ai.go, generate.go, monitor.go, root.go, state.go, template.go, version.go",
+        "analytics: 'init' declarado em metrics.go, performance.go"
+      ],
+      "non_fixable_reason": "ARCHITECTURAL",
+      "code_contexts": [
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\generate.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"MCP project generation initiated\")\r\n    40 | \t\treturn nil\r\n    41 | \t},\r\n    42 | }\r\n    43 | \r\n→   44 | func init() {\r\n    45 | \trootCmd.AddCommand(generateCmd)\r\n    46 | \tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\r\n    47 | \tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\r\n    48 | \tgenerateCmd.MarkFlagRequired(\"template\")\r\n    49 | }\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(generateCmd)\r\n\tgenerateCmd.Flags().StringP(\"template\", \"t\", \"\", \"Template ID to use\")\r\n\tgenerateCmd.Flags().StringP(\"output\", \"o\", \".\", \"Output directory\")\r\n\tgenerateCmd.MarkFlagRequired(\"template\")\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\monitor.go",
+          "line_number": 24,
+          "code_snippet": "    19 | \t\tcmd.Println(\"System status: Operational\")\r\n    20 | \t\treturn nil\r\n    21 | \t},\r\n    22 | }\r\n    23 | \r\n→   24 | func init() {\r\n    25 | \trootCmd.AddCommand(monitorCmd)\r\n    26 | }\r\n    27 | \r\n    28 | // SetMonitoringService sets the monitoring service\r\n    29 | func SetMonitoringService(service *services.MonitoringAppService) {\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(monitorCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\root.go",
+          "line_number": 39,
+          "code_snippet": "    34 | \t\tos.Exit(1)\r\n    35 | \t}\r\n    36 | }\r\n    37 | \r\n    38 | // init initializes the CLI\r\n→   39 | func init() {\r\n    40 | \trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\r\n    41 | \trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\r\n    42 | \r\n    43 | \t// Add subcommand groups\r\n    44 | \trootCmd.AddCommand(analytics.AnalyticsCmd)\r\n",
+          "full_function": "func init() {\r\n\trootCmd.PersistentFlags().BoolP(\"verbose\", \"v\", false, \"verbose output\")\r\n\trootCmd.PersistentFlags().String(\"config\", \"\", \"config file (default is $HOME/.hulk/config.yaml)\")\r\n\r\n\t// Add subcommand groups\r\n\trootCmd.AddCommand(analytics.AnalyticsCmd)\r\n\trootCmd.AddCommand(ci.CICmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "os",
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/interfaces/cli/analytics",
+            "github.com/vertikon/mcp-hulk/internal/interfaces/cli/ci",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\state.go",
+          "line_number": 20,
+          "code_snippet": "    15 | \t\tcmd.Println(\"State management - service implementation pending\")\r\n    16 | \t\treturn nil\r\n    17 | \t},\r\n    18 | }\r\n    19 | \r\n→   20 | func init() {\r\n    21 | \trootCmd.AddCommand(stateCmd)\r\n    22 | }\r\n    23 | \n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(stateCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\template.go",
+          "line_number": 44,
+          "code_snippet": "    39 | \t\tcmd.Println(\"Template created\")\r\n    40 | \t\treturn nil\r\n    41 | \t},\r\n    42 | }\r\n    43 | \r\n→   44 | func init() {\r\n    45 | \trootCmd.AddCommand(templateCmd)\r\n    46 | \ttemplateCmd.AddCommand(templateListCmd)\r\n    47 | \ttemplateCmd.AddCommand(templateCreateCmd)\r\n    48 | \ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\r\n    49 | \ttemplateCreateCmd.MarkFlagRequired(\"name\")\r\n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(templateCmd)\r\n\ttemplateCmd.AddCommand(templateListCmd)\r\n\ttemplateCmd.AddCommand(templateCreateCmd)\r\n\ttemplateCreateCmd.Flags().StringP(\"name\", \"n\", \"\", \"Template name\")\r\n\ttemplateCreateCmd.MarkFlagRequired(\"name\")\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/internal/services",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\version.go",
+          "line_number": 21,
+          "code_snippet": "    16 | \t\tfmt.Printf(\"Version: %s\\n\", Version)\r\n    17 | \t\tfmt.Printf(\"Build Date: %s\\n\", BuildDate)\r\n    18 | \t},\r\n    19 | }\r\n    20 | \r\n→   21 | func init() {\r\n    22 | \trootCmd.AddCommand(versionCmd)\r\n    23 | }\r\n    24 | \n",
+          "full_function": "func init() {\r\n\trootCmd.AddCommand(versionCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "cli",
+          "dependencies": [
+            "fmt",
+            "github.com/spf13/cobra"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\state\\store\\conflict_resolver.go",
+          "line_number": 622,
+          "code_snippet": "   617 | \t\treturn a\r\n   618 | \t}\r\n   619 | \treturn b\r\n   620 | }\r\n   621 | \r\n→  622 | func max(a, b time.Time) time.Time {\r\n   623 | \tif a.After(b) {\r\n   624 | \t\treturn a\r\n   625 | \t}\r\n   626 | \treturn b\r\n   627 | }\r\n",
+          "full_function": "func max(a, b time.Time) time.Time {\r\n\tif a.After(b) {\r\n\t\treturn a\r\n\t}\r\n\treturn b\r\n}\r",
+          "symbol_name": "max",
+          "package_name": "store",
+          "dependencies": [
+            "context",
+            "fmt",
+            "sync",
+            "time",
+            "github.com/vertikon/mcp-hulk/pkg/logger",
+            "go.uber.org/zap"
+          ],
+          "related_files": null
+        },
+        {
+          "file_path": "E:\\vertikon\\.templates\\mcp-hulk\\internal\\interfaces\\cli\\analytics\\performance.go",
+          "line_number": 23,
+          "code_snippet": "    18 | \t\tcmd.Println(\"  P95 Latency: 0ms\")\r\n    19 | \t\treturn nil\r\n    20 | \t},\r\n    21 | }\r\n    22 | \r\n→   23 | func init() {\r\n    24 | \tAnalyticsCmd.AddCommand(performanceCmd)\r\n    25 | }\r\n    26 | \n",
+          "full_function": "func init() {\r\n\tAnalyticsCmd.AddCommand(performanceCmd)\r\n}\r",
+          "symbol_name": "init",
+          "package_name": "analytics",
+          "dependencies": [
+            "github.com/spf13/cobra",
+            "github.com/vertikon/mcp-hulk/pkg/logger"
+          ],
+          "related_files": null
+        }
+      ],
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "10-30 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    },
+    {
+      "type": "Codigo compila",
+      "severity": "critical",
+      "location": "multiplos arquivos",
+      "description": "Nao compila: pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies\n",
+      "suggestion": "Corrija os erros de compilacao listados",
+      "fixability": {
+        "safe": false,
+        "rollback_easy": false,
+        "affects_behavior": false,
+        "requires_review": false,
+        "non_fixable_reason": "BUSINESS_LOGIC",
+        "tools": null,
+        "executable_steps": null,
+        "estimated_time": "Variavel - depende dos erros",
+        "confidence": 0
+      },
+      "examples": [
+        "📄 Log completo: E:\\vertikon\\.templates\\mcp-hulk\\docs\\validation\\raw\\2025-11-20-12-34-09-compilation.log",
+        "",
+        "pattern ./...: directory prefix . does not contain modules listed in go.work or their selected dependencies",
+        ""
+      ],
+      "non_fixable_reason": "BUSINESS_LOGIC",
+      "code_contexts": null,
+      "impact_analysis": {
+        "severity": "critical",
+        "affected_files": 0,
+        "affected_lines": 0,
+        "blocks_deploy": true,
+        "blocks_tests": false,
+        "breaks_api": false,
+        "estimated_time": "5-15 minutos",
+        "priority": 1,
+        "risk_level": "high",
+        "dependencies": null
+      },
+      "related_gaps": null,
+      "tags": [],
+      "error_breakdown": {},
+      "top_files": []
+    }
+  ],
+  "technical_debt": null,
+  "recommended_tools": null,
+  "next_steps": [
+    "🔴 URGENTE: Resolver 2 bloqueador(es)"
+  ],
+  "estimated_effort": "45m"
+}

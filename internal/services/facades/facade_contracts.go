@@ -32,4 +32,3 @@ func NewBaseFacade(ctx context.Context) *BaseFacade {
 func (f *BaseFacade) Context() context.Context {
 	return f.ctx
 }
-

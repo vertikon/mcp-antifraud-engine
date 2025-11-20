@@ -13,8 +13,8 @@ import (
 	"gopkg.in/yaml.v3"
 )
 
-// TemplateInfo holds information about a registered template
-type TemplateInfo struct {
+// RegistryTemplateInfo holds information about a registered template in the registry
+type RegistryTemplateInfo struct {
 	Name         string            `json:"name"`
 	Stack        string            `json:"stack"`
 	Version      string            `json:"version"`
@@ -28,7 +28,7 @@ type TemplateInfo struct {
 
 // TemplateRegistry manages registration and discovery of templates
 type TemplateRegistry struct {
-	templates map[string]*TemplateInfo
+	templates map[string]*RegistryTemplateInfo
 	mu        sync.RWMutex
 	logger    *zap.Logger
 	basePath  string
@@ -37,9 +37,9 @@ type TemplateRegistry struct {
 // NewTemplateRegistry creates a new template registry
 func NewTemplateRegistry(basePath string) *TemplateRegistry {
 	return &TemplateRegistry{
-		templates: make(map[string]*TemplateInfo),
+		templates: make(map[string]*RegistryTemplateInfo),
 		basePath:  basePath,
-		logger:    logger.GetLogger(),
+		logger:    logger.Get(),
 	}
 }
 
@@ -66,15 +66,15 @@ func (tr *TemplateRegistry) LoadTemplates(ctx context.Context) error {
 
 			templateInfo, err := tr.loadTemplateFromManifest(path)
 			if err != nil {
-				tr.logger.Error("Failed to load template", 
-					zap.String("path", path), 
+				tr.logger.Error("Failed to load template",
+					zap.String("path", path),
 					zap.Error(err))
 				return nil // Continue loading other templates
 			}
 
 			templateInfo.Path = relPath
 			tr.templates[templateInfo.Name] = templateInfo
-			tr.logger.Info("Loaded template", 
+			tr.logger.Info("Loaded template",
 				zap.String("name", templateInfo.Name),
 				zap.String("stack", templateInfo.Stack))
 		}
@@ -91,7 +91,7 @@ func (tr *TemplateRegistry) LoadTemplates(ctx context.Context) error {
 }
 
 // loadTemplateFromManifest loads template information from manifest.yaml
-func (tr *TemplateRegistry) loadTemplateFromManifest(manifestPath string) (*TemplateInfo, error) {
+func (tr *TemplateRegistry) loadTemplateFromManifest(manifestPath string) (*RegistryTemplateInfo, error) {
 	data, err := fs.ReadFile(nil, manifestPath)
 	if err != nil {
 		return nil, fmt.Errorf("failed to read manifest: %w", err)
@@ -117,7 +117,7 @@ func (tr *TemplateRegistry) loadTemplateFromManifest(manifestPath string) (*Temp
 		return nil, fmt.Errorf("template stack is required")
 	}
 
-	templateInfo := &TemplateInfo{
+	templateInfo := &RegistryTemplateInfo{
 		Name:         manifest.Name,
 		Stack:        manifest.Stack,
 		Version:      manifest.Version,
@@ -131,7 +131,7 @@ func (tr *TemplateRegistry) loadTemplateFromManifest(manifestPath string) (*Temp
 }
 
 // GetTemplate returns a template by name
-func (tr *TemplateRegistry) GetTemplate(name string) (*TemplateInfo, error) {
+func (tr *TemplateRegistry) GetTemplate(name string) (*RegistryTemplateInfo, error) {
 	tr.mu.RLock()
 	defer tr.mu.RUnlock()
 
@@ -144,11 +144,11 @@ func (tr *TemplateRegistry) GetTemplate(name string) (*TemplateInfo, error) {
 }
 
 // ListTemplates returns all registered templates
-func (tr *TemplateRegistry) ListTemplates() []*TemplateInfo {
+func (tr *TemplateRegistry) ListTemplates() []*RegistryTemplateInfo {
 	tr.mu.RLock()
 	defer tr.mu.RUnlock()
 
-	templates := make([]*TemplateInfo, 0, len(tr.templates))
+	templates := make([]*RegistryTemplateInfo, 0, len(tr.templates))
 	for _, template := range tr.templates {
 		templates = append(templates, template)
 	}
@@ -157,11 +157,11 @@ func (tr *TemplateRegistry) ListTemplates() []*TemplateInfo {
 }
 
 // ListTemplatesByStack returns templates filtered by stack
-func (tr *TemplateRegistry) ListTemplatesByStack(stack string) []*TemplateInfo {
+func (tr *TemplateRegistry) ListTemplatesByStack(stack string) []*RegistryTemplateInfo {
 	tr.mu.RLock()
 	defer tr.mu.RUnlock()
 
-	var templates []*TemplateInfo
+	var templates []*RegistryTemplateInfo
 	for _, template := range tr.templates {
 		if template.Stack == stack {
 			templates = append(templates, template)
@@ -190,12 +190,12 @@ func (tr *TemplateRegistry) GetAvailableStacks() []string {
 }
 
 // SearchTemplates searches templates by name or summary
-func (tr *TemplateRegistry) SearchTemplates(query string) []*TemplateInfo {
+func (tr *TemplateRegistry) SearchTemplates(query string) []*RegistryTemplateInfo {
 	tr.mu.RLock()
 	defer tr.mu.RUnlock()
 
 	query = strings.ToLower(query)
-	var results []*TemplateInfo
+	var results []*RegistryTemplateInfo
 
 	for _, template := range tr.templates {
 		if strings.Contains(strings.ToLower(template.Name), query) ||
@@ -208,7 +208,7 @@ func (tr *TemplateRegistry) SearchTemplates(query string) []*TemplateInfo {
 }
 
 // ValidateTemplate checks if a template meets minimum requirements
-func (tr *TemplateRegistry) ValidateTemplate(templateInfo *TemplateInfo) error {
+func (tr *TemplateRegistry) ValidateTemplate(templateInfo *RegistryTemplateInfo) error {
 	if templateInfo.Name == "" {
 		return fmt.Errorf("template name is required")
 	}
@@ -238,7 +238,7 @@ func (tr *TemplateRegistry) ValidateTemplate(templateInfo *TemplateInfo) error {
 }
 
 // RegisterTemplate manually registers a template
-func (tr *TemplateRegistry) RegisterTemplate(templateInfo *TemplateInfo) error {
+func (tr *TemplateRegistry) RegisterTemplate(templateInfo *RegistryTemplateInfo) error {
 	tr.mu.Lock()
 	defer tr.mu.Unlock()
 
@@ -247,7 +247,7 @@ func (tr *TemplateRegistry) RegisterTemplate(templateInfo *TemplateInfo) error {
 	}
 
 	tr.templates[templateInfo.Name] = templateInfo
-	tr.logger.Info("Template registered", 
+	tr.logger.Info("Template registered",
 		zap.String("name", templateInfo.Name),
 		zap.String("stack", templateInfo.Stack))
 

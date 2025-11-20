@@ -17,9 +17,9 @@ type ThrottlingPolicyInput struct {
 // ThrottlingPolicy implements rate limiting and throttling
 type ThrottlingPolicy struct {
 	*BasePolicy
-	limits    map[string]ThrottleLimit
-	counters  map[string]*ThrottleCounter
-	mu        sync.RWMutex
+	limits          map[string]ThrottleLimit
+	counters        map[string]*ThrottleCounter
+	mu              sync.RWMutex
 	cleanupInterval time.Duration
 }
 
@@ -31,9 +31,9 @@ type ThrottleLimit struct {
 
 // ThrottleCounter tracks request counts
 type ThrottleCounter struct {
-	Count     int
+	Count       int
 	WindowStart time.Time
-	ResetAt   time.Time
+	ResetAt     time.Time
 }
 
 // NewThrottlingPolicy creates a new throttling policy
@@ -87,9 +87,9 @@ func (p *ThrottlingPolicy) Apply(ctx context.Context, data interface{}) error {
 	counter, exists := p.counters[key]
 	if !exists || time.Now().After(counter.ResetAt) {
 		counter = &ThrottleCounter{
-			Count:      0,
+			Count:       0,
 			WindowStart: time.Now(),
-			ResetAt:    time.Now().Add(limit.Window),
+			ResetAt:     time.Now().Add(limit.Window),
 		}
 		p.counters[key] = counter
 	}
@@ -116,7 +116,7 @@ func (p *ThrottlingPolicy) SetLimit(operation string, limit ThrottleLimit) {
 func (p *ThrottlingPolicy) GetLimit(operation string) ThrottleLimit {
 	p.mu.RLock()
 	defer p.mu.RUnlock()
-	
+
 	limit, exists := p.limits[operation]
 	if !exists {
 		return p.limits["default"]
@@ -145,4 +145,3 @@ func (p *ThrottlingPolicy) cleanup() {
 		}
 	}
 }
-

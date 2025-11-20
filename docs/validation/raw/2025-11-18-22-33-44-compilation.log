@@ -1,0 +1,4 @@
+internal\mcp\protocol\handlers.go:13:2: found packages validators (architecture_validator.go) and registry (template_validator.go) in E:\vertikon\.templates\mcp-hulk\internal\mcp\validators
+package github.com/vertikon/mcp-hulk/cmd/mcp-server
+	imports github.com/vertikon/mcp-hulk/internal/mcp/protocol from main.go
+	imports github.com/vertikon/mcp-hulk/internal/mcp/protocol from server.go: import cycle not allowed

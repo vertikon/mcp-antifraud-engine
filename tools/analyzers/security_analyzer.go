@@ -16,8 +16,8 @@ import (
 
 // SecurityVulnerability represents a security vulnerability
 type SecurityVulnerability struct {
-	Type        string    `json:"type"`        // "secret", "injection", "xss", "auth", "crypto"
-	Severity    string    `json:"severity"`    // "critical", "high", "medium", "low"
+	Type        string    `json:"type"`     // "secret", "injection", "xss", "auth", "crypto"
+	Severity    string    `json:"severity"` // "critical", "high", "medium", "low"
 	File        string    `json:"file"`
 	Line        int       `json:"line"`
 	Column      int       `json:"column"`
@@ -30,12 +30,12 @@ type SecurityVulnerability struct {
 
 // SecurityReport represents a security analysis report
 type SecurityReport struct {
-	ProjectPath   string                `json:"project_path"`
-	AnalyzedAt    time.Time            `json:"analyzed_at"`
-	Duration      time.Duration        `json:"duration"`
-	Summary       SecuritySummary       `json:"summary"`
+	ProjectPath     string                  `json:"project_path"`
+	AnalyzedAt      time.Time               `json:"analyzed_at"`
+	Duration        time.Duration           `json:"duration"`
+	Summary         SecuritySummary         `json:"summary"`
 	Vulnerabilities []SecurityVulnerability `json:"vulnerabilities"`
-	Recommendations []string            `json:"recommendations"`
+	Recommendations []string                `json:"recommendations"`
 }
 
 // SecuritySummary provides summary statistics
@@ -57,21 +57,21 @@ type SecurityAnalyzer struct {
 
 // SecurityConfig holds configuration for security analysis
 type SecurityConfig struct {
-	ExcludePaths        []string `json:"exclude_paths"`
-	EnableSecretCheck   bool     `json:"enable_secret_check"`
-	EnableInjectionCheck bool   `json:"enable_injection_check"`
-	EnableAuthCheck     bool     `json:"enable_auth_check"`
-	EnableCryptoCheck   bool     `json:"enable_crypto_check"`
+	ExcludePaths         []string `json:"exclude_paths"`
+	EnableSecretCheck    bool     `json:"enable_secret_check"`
+	EnableInjectionCheck bool     `json:"enable_injection_check"`
+	EnableAuthCheck      bool     `json:"enable_auth_check"`
+	EnableCryptoCheck    bool     `json:"enable_crypto_check"`
 }
 
 // DefaultSecurityConfig returns default security configuration
 func DefaultSecurityConfig() *SecurityConfig {
 	return &SecurityConfig{
-		ExcludePaths:        []string{".git", "vendor", "node_modules", ".crush"},
-		EnableSecretCheck:   true,
+		ExcludePaths:         []string{".git", "vendor", "node_modules", ".crush"},
+		EnableSecretCheck:    true,
 		EnableInjectionCheck: true,
-		EnableAuthCheck:     true,
-		EnableCryptoCheck:   true,
+		EnableAuthCheck:      true,
+		EnableCryptoCheck:    true,
 	}
 }
 

@@ -36,4 +36,3 @@ func NewBaseUseCase(ctx context.Context) *BaseUseCase {
 func (uc *BaseUseCase) Context() context.Context {
 	return uc.ctx
 }
-

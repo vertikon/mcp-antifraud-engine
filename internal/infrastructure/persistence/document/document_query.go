@@ -1,1 +1,5 @@
-# Função: Query de documentos
+// Package document
+// Função: Query de documentos
+package document
+
+// TODO: Implement functionality

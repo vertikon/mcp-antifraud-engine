@@ -11,8 +11,8 @@ type Policy interface {
 
 // PolicyResult represents the result of applying a policy
 type PolicyResult struct {
-	Allowed bool
-	Reason  string
+	Allowed  bool
+	Reason   string
 	Metadata map[string]interface{}
 }
 
@@ -32,4 +32,3 @@ func NewBasePolicy(ctx context.Context) *BasePolicy {
 func (p *BasePolicy) Context() context.Context {
 	return p.ctx
 }
-

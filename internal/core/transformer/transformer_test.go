@@ -8,12 +8,12 @@ import (
 
 func TestNewGLMTransformer(t *testing.T) {
 	config := GLMConfig{
-		VocabSize:    10000,
-		HiddenSize:   512,
-		NumLayers:    6,
-		NumHeads:     8,
-		MaxSeqLen:    2048,
-		Dropout:      0.1,
+		VocabSize:  10000,
+		HiddenSize: 512,
+		NumLayers:  6,
+		NumHeads:   8,
+		MaxSeqLen:  2048,
+		Dropout:    0.1,
 		Attention: AttentionConfig{
 			NumHeads: 8,
 			HeadDim:  64,
@@ -83,4 +83,3 @@ func TestGLMTransformer_Forward(t *testing.T) {
 		t.Fatal("Forward() returned nil output")
 	}
 }
-

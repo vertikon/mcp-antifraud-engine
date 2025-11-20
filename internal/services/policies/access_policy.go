@@ -3,15 +3,14 @@ package policies
 import (
 	"context"
 	"fmt"
-	"time"
 )
 
 // AccessPolicyInput represents input for access policy
 type AccessPolicyInput struct {
-	UserID    string
-	Resource  string
-	Action    string
-	Context   map[string]interface{}
+	UserID   string
+	Resource string
+	Action   string
+	Context  map[string]interface{}
 }
 
 // AccessPolicy implements access control policy
@@ -27,7 +26,7 @@ func NewAccessPolicy(ctx context.Context) *AccessPolicy {
 	rules["mcp"] = []string{"read", "create", "update", "delete"}
 	rules["project"] = []string{"read", "create", "update", "delete"}
 	rules["template"] = []string{"read", "list"}
-	
+
 	return &AccessPolicy{
 		BasePolicy: NewBasePolicy(ctx),
 		rules:      rules,
@@ -72,4 +71,3 @@ func (p *AccessPolicy) SetRule(resource string, actions []string) {
 func (p *AccessPolicy) GetRule(resource string) []string {
 	return p.rules[resource]
 }
-

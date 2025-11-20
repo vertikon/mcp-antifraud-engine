@@ -29,10 +29,10 @@ func (i *GenerateAgentInput) Validate() error {
 
 // GenerateAgentOutput represents output from GenerateAgent use case
 type GenerateAgentOutput struct {
-	JobID   string
-	Status  string
-	Path    string
-	Error   error
+	JobID  string
+	Status string
+	Path   string
+	Error  error
 }
 
 // IsSuccess returns true if the operation was successful
@@ -91,4 +91,3 @@ func (uc *GenerateAgentUseCase) Execute(ctx context.Context, input interface{}) 
 		Path:   result.Path,
 	}, nil
 }
-

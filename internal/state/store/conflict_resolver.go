@@ -233,9 +233,11 @@ func (r *ConflictResolverImpl) resolveVectorClock(conflict *Conflict) (*Versione
 
 	switch comparison {
 	case "local_greater":
-		return r.createResolvedState(conflict.LocalState, conflict.RemoteState, "vector-clock-local")
+		state := r.createResolvedState(conflict.LocalState, conflict.RemoteState, "vector-clock-local")
+		return state, nil
 	case "remote_greater":
-		return r.createResolvedState(conflict.RemoteState, conflict.LocalState, "vector-clock-remote")
+		state := r.createResolvedState(conflict.RemoteState, conflict.LocalState, "vector-clock-remote")
+		return state, nil
 	case "concurrent":
 		// Conflict detected, need merge
 		return r.resolveCRDTMerge(conflict)
@@ -248,9 +250,6 @@ func (r *ConflictResolverImpl) resolveVectorClock(conflict *Conflict) (*Versione
 // resolveCRDTLastWriterWins resolves conflict using CRDT LWW strategy
 func (r *ConflictResolverImpl) resolveCRDTLastWriterWins(conflict *Conflict) (*VersionedState, error) {
 	// CRDT LWW uses timestamps for conflict resolution
-	localTime := r.getStateTimestamp(conflict.LocalState)
-	remoteTime := r.getStateTimestamp(conflict.RemoteState)
-
 	// Ensure both states have timestamps
 	localTS := r.ensureTimestamp(conflict.LocalState)
 	remoteTS := r.ensureTimestamp(conflict.RemoteState)
@@ -280,7 +279,9 @@ func (r *ConflictResolverImpl) resolveCRDTMerge(conflict *Conflict) (*VersionedS
 	// For complex values (maps, sets, counters), perform actual CRDT merge
 
 	// Check if values are mergeable
-	if r.isMergeableValue(conflict.LocalState.Value, conflict.RemoteState.Value) {
+	localMergeable := r.isMergeableValue(conflict.LocalState.Value)
+	remoteMergeable := r.isMergeableValue(conflict.RemoteState.Value)
+	if localMergeable && remoteMergeable {
 		mergedValue, err := r.mergeValues(conflict.LocalState.Value, conflict.RemoteState.Value)
 		if err != nil {
 			r.logger.Error("CRDT merge failed, falling back to LWW",
@@ -393,7 +394,7 @@ func (r *ConflictResolverImpl) ensureTimestamp(state *VersionedState) time.Time 
 
 func (r *ConflictResolverImpl) isMergeableValue(value interface{}) bool {
 	// Check if value is a type that can be merged
-	switch v := value.(type) {
+	switch value.(type) {
 	case map[string]interface{}:
 		return true
 	case []interface{}:
@@ -411,12 +412,12 @@ func (r *ConflictResolverImpl) mergeValues(local, remote interface{}) (interface
 	// Implement actual CRDT merge logic based on value type
 	switch l := local.(type) {
 	case map[string]interface{}:
-		if r, ok := remote.(map[string]interface{}); ok {
-			return r.mergeMaps(l, r), nil
+		if rem, ok := remote.(map[string]interface{}); ok {
+			return r.mergeMaps(l, rem), nil
 		}
 	case []interface{}:
-		if r, ok := remote.([]interface{}); ok {
-			return r.mergeArrays(l, r), nil
+		if rem, ok := remote.([]interface{}); ok {
+			return r.mergeArrays(l, rem), nil
 		}
 	}
 

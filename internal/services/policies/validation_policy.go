@@ -7,9 +7,9 @@ import (
 
 // ValidationPolicyInput represents input for validation policy
 type ValidationPolicyInput struct {
-	Data      interface{}
-	Schema    map[string]interface{}
-	Strict    bool
+	Data   interface{}
+	Schema map[string]interface{}
+	Strict bool
 }
 
 // ValidationPolicy implements validation rules for application data
@@ -42,7 +42,7 @@ func NewValidationPolicy(ctx context.Context) *ValidationPolicy {
 		Type:     "string",
 		Max:      1000,
 	}
-	
+
 	return &ValidationPolicy{
 		BasePolicy: NewBasePolicy(ctx),
 		rules:      rules,
@@ -155,4 +155,3 @@ func (p *ValidationPolicy) GetRule(field string) (ValidationRule, bool) {
 	rule, exists := p.rules[field]
 	return rule, exists
 }
-

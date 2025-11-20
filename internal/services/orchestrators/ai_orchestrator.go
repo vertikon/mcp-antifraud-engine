@@ -15,20 +15,20 @@ import (
 // AIOrchestrator orchestrates AI-related operations across multiple modules
 type AIOrchestrator struct {
 	*BaseOrchestrator
-	llmClient    core.LLMClient
+	llmClient          core.LLMClient
 	knowledgeRetriever *knowledge.HybridRetriever
-	memoryStore  *memory.MemoryStore
-	logger       *zap.Logger
+	memoryStore        *memory.MemoryStore
+	logger             *zap.Logger
 }
 
 // NewAIOrchestrator creates a new AI orchestrator
 func NewAIOrchestrator(ctx context.Context, llmClient core.LLMClient, retriever *knowledge.HybridRetriever, memoryStore *memory.MemoryStore) *AIOrchestrator {
 	return &AIOrchestrator{
-		BaseOrchestrator: NewBaseOrchestrator(ctx),
-		llmClient:        llmClient,
+		BaseOrchestrator:   NewBaseOrchestrator(ctx),
+		llmClient:          llmClient,
 		knowledgeRetriever: retriever,
-		memoryStore:      memoryStore,
-		logger:           logger.Get(),
+		memoryStore:        memoryStore,
+		logger:             logger.Get(),
 	}
 }
 
@@ -184,21 +184,21 @@ func (o *AIOrchestrator) retrieveKnowledge(ctx context.Context, args map[string]
 // buildPromptWithContext builds a prompt with knowledge and memory context
 func (o *AIOrchestrator) buildPromptWithContext(query string, knowledgeResults []*knowledge.RetrievalResult, memories []*entities.Memory) string {
 	prompt := "Context:\n"
-	
+
 	if len(knowledgeResults) > 0 {
 		prompt += "\nRelevant Knowledge:\n"
 		for i, result := range knowledgeResults {
 			prompt += fmt.Sprintf("%d. %s\n", i+1, result.Content)
 		}
 	}
-	
+
 	if len(memories) > 0 {
 		prompt += "\nRelevant Memories:\n"
 		for i, mem := range memories {
 			prompt += fmt.Sprintf("%d. %s\n", i+1, mem.Content())
 		}
 	}
-	
+
 	prompt += "\n\nQuestion: " + query + "\n\nAnswer:"
 	return prompt
 }
@@ -208,7 +208,7 @@ func (o *AIOrchestrator) enhancePromptWithMemory(prompt string, memories []*enti
 	if len(memories) == 0 {
 		return prompt
 	}
-	
+
 	enhanced := "Previous Context:\n"
 	for i, mem := range memories {
 		enhanced += fmt.Sprintf("%d. %s\n", i+1, mem.Content())
@@ -216,4 +216,3 @@ func (o *AIOrchestrator) enhancePromptWithMemory(prompt string, memories []*enti
 	enhanced += "\n\n" + prompt
 	return enhanced
 }
-

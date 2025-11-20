@@ -18,14 +18,14 @@ import (
 
 // PerformanceIssue represents a performance issue found in code
 type PerformanceIssue struct {
-	Type      string    `json:"type"`      // "error", "warning", "info"
-	Severity  string    `json:"severity"`  // "high", "medium", "low"
+	Type      string    `json:"type"`     // "error", "warning", "info"
+	Severity  string    `json:"severity"` // "high", "medium", "low"
 	File      string    `json:"file"`
 	Line      int       `json:"line"`
 	Column    int       `json:"column"`
 	Message   string    `json:"message"`
 	Rule      string    `json:"rule"`
-	Category  string    `json:"category"`  // "memory", "cpu", "io", "concurrency"
+	Category  string    `json:"category"` // "memory", "cpu", "io", "concurrency"
 	Timestamp time.Time `json:"timestamp"`
 }
 
@@ -41,26 +41,26 @@ type PerformanceReport struct {
 
 // PerformanceSummary provides summary statistics
 type PerformanceSummary struct {
-	TotalFiles      int     `json:"total_files"`
-	TotalIssues     int     `json:"total_issues"`
-	Errors          int     `json:"errors"`
-	Warnings        int     `json:"warnings"`
-	Info            int     `json:"info"`
-	HighSeverity    int     `json:"high_severity"`
-	MediumSeverity  int     `json:"medium_severity"`
-	LowSeverity     int     `json:"low_severity"`
+	TotalFiles       int     `json:"total_files"`
+	TotalIssues      int     `json:"total_issues"`
+	Errors           int     `json:"errors"`
+	Warnings         int     `json:"warnings"`
+	Info             int     `json:"info"`
+	HighSeverity     int     `json:"high_severity"`
+	MediumSeverity   int     `json:"medium_severity"`
+	LowSeverity      int     `json:"low_severity"`
 	PerformanceScore float64 `json:"performance_score"` // 0-100
 }
 
 // PerformanceMetrics provides performance metrics
 type PerformanceMetrics struct {
-	TotalGoroutines      int     `json:"total_goroutines"`
-	TotalChannels         int     `json:"total_channels"`
-	TotalMutexes          int     `json:"total_mutexes"`
-	TotalDeferStatements  int     `json:"total_defer_statements"`
-	TotalAllocations      int     `json:"total_allocations"`
-	AverageFunctionComplexity float64 `json:"average_function_complexity"`
-	PotentialBottlenecks  []string  `json:"potential_bottlenecks"`
+	TotalGoroutines           int      `json:"total_goroutines"`
+	TotalChannels             int      `json:"total_channels"`
+	TotalMutexes              int      `json:"total_mutexes"`
+	TotalDeferStatements      int      `json:"total_defer_statements"`
+	TotalAllocations          int      `json:"total_allocations"`
+	AverageFunctionComplexity float64  `json:"average_function_complexity"`
+	PotentialBottlenecks      []string `json:"potential_bottlenecks"`
 }
 
 // PerformanceAnalyzer analyzes code performance
@@ -71,23 +71,23 @@ type PerformanceAnalyzer struct {
 
 // PerformanceConfig holds configuration for performance analysis
 type PerformanceConfig struct {
-	ExcludePaths            []string `json:"exclude_paths"`
-	EnableMemoryCheck       bool     `json:"enable_memory_check"`
-	EnableConcurrencyCheck  bool     `json:"enable_concurrency_check"`
-	EnableIOCheck           bool     `json:"enable_io_check"`
-	MaxGoroutinesPerFile    int      `json:"max_goroutines_per_file"`
-	WarnOnDeferInLoop       bool     `json:"warn_on_defer_in_loop"`
+	ExcludePaths           []string `json:"exclude_paths"`
+	EnableMemoryCheck      bool     `json:"enable_memory_check"`
+	EnableConcurrencyCheck bool     `json:"enable_concurrency_check"`
+	EnableIOCheck          bool     `json:"enable_io_check"`
+	MaxGoroutinesPerFile   int      `json:"max_goroutines_per_file"`
+	WarnOnDeferInLoop      bool     `json:"warn_on_defer_in_loop"`
 }
 
 // DefaultPerformanceConfig returns default performance configuration
 func DefaultPerformanceConfig() *PerformanceConfig {
 	return &PerformanceConfig{
 		ExcludePaths:           []string{".git", "vendor", "node_modules", ".crush"},
-		EnableMemoryCheck:     true,
+		EnableMemoryCheck:      true,
 		EnableConcurrencyCheck: true,
-		EnableIOCheck:         true,
+		EnableIOCheck:          true,
 		MaxGoroutinesPerFile:   50,
-		WarnOnDeferInLoop:     true,
+		WarnOnDeferInLoop:      true,
 	}
 }
 
@@ -188,9 +188,9 @@ func (pa *PerformanceAnalyzer) Analyze(ctx context.Context, projectPath string) 
 
 // analyzeFile analyzes a single Go file
 func (pa *PerformanceAnalyzer) analyzeFile(ctx context.Context, filePath string) ([]PerformanceIssue, struct {
-	TotalGoroutines     int
-	TotalChannels       int
-	TotalMutexes        int
+	TotalGoroutines      int
+	TotalChannels        int
+	TotalMutexes         int
 	TotalDeferStatements int
 }) {
 	issues := []PerformanceIssue{}

@@ -46,7 +46,7 @@ func (r *ToolRouter) Route(ctx context.Context, request *JSONRPCRequest) *JSONRP
 			return r.handleToolCall(ctx, request, handler)
 		}
 
-		return NewErrorResponse(request.ID, ErrCodeMethodNotFound, 
+		return NewErrorResponse(request.ID, ErrCodeMethodNotFound,
 			fmt.Sprintf("Method '%s' not found", request.Method), nil)
 	}
 }
@@ -54,7 +54,7 @@ func (r *ToolRouter) Route(ctx context.Context, request *JSONRPCRequest) *JSONRP
 // handleListTools handles the tools/list method
 func (r *ToolRouter) handleListTools(ctx context.Context, request *JSONRPCRequest) *JSONRPCResponse {
 	tools := make([]Tool, 0, len(r.handlers))
-	
+
 	for _, handler := range r.handlers {
 		tools = append(tools, Tool{
 			Name:        handler.Name(),
@@ -74,8 +74,8 @@ func (r *ToolRouter) handleListTools(ctx context.Context, request *JSONRPCReques
 func (r *ToolRouter) handleCallTool(ctx context.Context, request *JSONRPCRequest) *JSONRPCResponse {
 	// Parse call parameters
 	var params CallToolRequest
-	if err := parseParams(request.Params, &params); err != nil {
-		return NewErrorResponse(request.ID, ErrCodeInvalidParams, 
+	if err := parseRouterParams(request.Params, &params); err != nil {
+		return NewErrorResponse(request.ID, ErrCodeInvalidParams,
 			fmt.Sprintf("Invalid parameters: %v", err), nil)
 	}
 
@@ -100,7 +100,7 @@ func (r *ToolRouter) handleCallTool(ctx context.Context, request *JSONRPCRequest
 // handleInitialize handles the initialize method
 func (r *ToolRouter) handleInitialize(ctx context.Context, request *JSONRPCRequest) *JSONRPCResponse {
 	var params InitializeParams
-	if err := parseParams(request.Params, &params); err != nil {
+	if err := parseRouterParams(request.Params, &params); err != nil {
 		return NewErrorResponse(request.ID, ErrCodeInvalidParams,
 			fmt.Sprintf("Invalid initialize parameters: %v", err), nil)
 	}
@@ -171,7 +171,7 @@ func (r *ToolRouter) handleToolCall(ctx context.Context, request *JSONRPCRequest
 func (r *ToolRouter) validateParams(params interface{}, schema map[string]interface{}) error {
 	// This is a simplified validation implementation
 	// In a production environment, you would use a proper JSON schema validator
-	
+
 	if params == nil {
 		if required, ok := schema["required"].([]interface{}); ok && len(required) > 0 {
 			return fmt.Errorf("missing required parameters")
@@ -188,13 +188,13 @@ func (r *ToolRouter) validateParams(params interface{}, schema map[string]interf
 	// Check required fields
 	if required, ok := schema["required"].([]interface{}); ok {
 		properties, _ := schema["properties"].(map[string]interface{})
-		
+
 		for _, req := range required {
 			fieldName, ok := req.(string)
 			if !ok {
 				continue
 			}
-			
+
 			if _, exists := paramMap[fieldName]; !exists {
 				if properties != nil {
 					if fieldInfo, exists := properties[fieldName].(map[string]interface{}); exists {
@@ -211,15 +211,15 @@ func (r *ToolRouter) validateParams(params interface{}, schema map[string]interf
 	return nil
 }
 
-// parseParams parses parameters from a JSON-RPC request
-func parseParams(params interface{}, target interface{}) error {
+// parseRouterParams parses parameters from a JSON-RPC request for router
+func parseRouterParams(params interface{}, target interface{}) error {
 	if params == nil {
 		return nil
 	}
 
 	// This is a simplified parameter parsing
 	// In a production environment, you would use proper JSON unmarshaling with type checking
-	
+
 	switch v := params.(type) {
 	case map[string]interface{}:
 		// Simple map conversion for basic types
@@ -227,7 +227,7 @@ func parseParams(params interface{}, target interface{}) error {
 			*targetMap = v
 			return nil
 		}
-		
+
 		// For specific request types, you would implement proper unmarshaling
 		// This is a placeholder implementation
 		return fmt.Errorf("parameter parsing not fully implemented for this type")

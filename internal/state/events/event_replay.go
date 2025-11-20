@@ -246,7 +246,7 @@ func (er *EventReplayImpl) ReplayEventsByType(ctx context.Context, eventType Eve
 // ReplayFromSnapshot replays events from a snapshot version
 func (er *EventReplayImpl) ReplayFromSnapshot(ctx context.Context, aggregateID string, snapshotVersion int64, handler ReplayHandler) (*ReplayProgress, error) {
 	// Get snapshot
-	snapshot, err := er.store.GetSnapshot(ctx, aggregateID)
+	_, err := er.store.GetSnapshot(ctx, aggregateID)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get snapshot: %w", err)
 	}
@@ -287,7 +287,7 @@ func (er *EventReplayImpl) ReplayFromSnapshot(ctx context.Context, aggregateID s
 // ReplayToState replays events to rebuild state at a specific version
 func (er *EventReplayImpl) ReplayToState(ctx context.Context, aggregateID string, targetVersion int64, handler ReplayHandler) (interface{}, error) {
 	// Get all events up to target version
-	events, err := er.store.GetEvents(ctx, aggregateID, 1, targetVersion)
+	_, err := er.store.GetEvents(ctx, aggregateID, 1, targetVersion)
 	if err != nil {
 		return nil, fmt.Errorf("failed to get events: %w", err)
 	}

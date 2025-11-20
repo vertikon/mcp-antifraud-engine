@@ -96,4 +96,3 @@ func (uc *CreateMCPUseCase) Execute(ctx context.Context, input interface{}) (int
 
 	return &CreateMCPOutput{MCP: mcp}, nil
 }
-

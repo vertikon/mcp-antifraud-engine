@@ -11,7 +11,7 @@ import (
 // AIFacade provides a simplified interface for AI operations
 type AIFacade struct {
 	*BaseFacade
-	llmClient core.LLMClient
+	llmClient     core.LLMClient
 	routingPolicy *policies.AIRoutingPolicy
 }
 
@@ -62,7 +62,7 @@ func (f *AIFacade) chat(ctx context.Context, params map[string]interface{}) (int
 		MaxTokens:   1000,
 	}
 
-	response, err := f.llmClient.Chat(ctx, req)
+	response, err := f.llmClient.Generate(ctx, req)
 	if err != nil {
 		return nil, err
 	}
@@ -100,19 +100,13 @@ func (f *AIFacade) generate(ctx context.Context, params map[string]interface{}) 
 
 // embed performs an embedding operation
 func (f *AIFacade) embed(ctx context.Context, params map[string]interface{}) (interface{}, error) {
-	text, ok := params["text"].(string)
+	_, ok := params["text"].(string)
 	if !ok {
 		return nil, fmt.Errorf("text is required")
 	}
 
-	embeddings, err := f.llmClient.Embed(ctx, text)
-	if err != nil {
-		return nil, err
-	}
-
-	return &FacadeResult{
-		Success: true,
-		Data:    embeddings,
-	}, nil
+	// Embedding is not directly supported by core.LLMClient
+	// This would need to be implemented via a separate embedding client
+	// For now, return an error indicating this needs implementation
+	return nil, fmt.Errorf("embedding operation not yet implemented for core.LLMClient interface")
 }
-

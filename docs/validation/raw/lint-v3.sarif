@@ -1,0 +1,40 @@
+{
+  "$schema": "https://json.schemastore.org/sarif-2.1.0.json",
+  "runs": [
+    {
+      "results": [
+        {
+          "level": "error",
+          "locations": [
+            {
+              "physicalLocation": {
+                "artifactLocation": {
+                  "uri": "internal/mcp/protocol/handlers.go"
+                },
+                "region": {
+                  "snippet": {
+                    "text": "\t\"github.com/vertikon/mcp-hulk/internal/mcp/registry\"\n\t\"github.com/vertikon/mcp-hulk/internal/mcp/validators\"\n\t\"github.com/vertikon/mcp-hulk/pkg/logger\""
+                  },
+                  "startColumn": 2,
+                  "startLine": 13
+                }
+              }
+            }
+          ],
+          "message": {
+            "text": "found packages validators (architecture_validator.go) and registry (template_validator.go) in E:\\vertikon\\.templates\\mcp-hulk\\internal\\mcp\\validators"
+          },
+          "ruleId": "govet"
+        }
+      ],
+      "tool": {
+        "driver": {
+          "informationUri": "https://github.com/vertikon/mcp-validator",
+          "name": "MCP Validator V9.1",
+          "version": "9.4"
+        }
+      }
+    }
+  ],
+  "version": "2.1.0"
+}

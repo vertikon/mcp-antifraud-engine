@@ -1,1 +1,5 @@
-# Função: Gerenciador de registries
+// Package docker
+// Função: Gerenciador de registries
+package docker
+
+// TODO: Implement functionality

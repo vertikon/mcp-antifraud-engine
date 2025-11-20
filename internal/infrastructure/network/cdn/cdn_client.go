@@ -1,1 +1,5 @@
-# Função: Interface genérica de CDN
+// Package cdn
+// Função: Interface genérica de CDN
+package cdn
+
+// TODO: Implement functionality

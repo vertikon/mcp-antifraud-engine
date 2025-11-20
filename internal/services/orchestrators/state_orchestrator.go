@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"time"
 
-	"github.com/vertikon/mcp-hulk/internal/state/store"
 	"github.com/vertikon/mcp-hulk/internal/state/events"
+	"github.com/vertikon/mcp-hulk/internal/state/store"
 	"github.com/vertikon/mcp-hulk/pkg/logger"
 	"go.uber.org/zap"
 )
@@ -24,8 +24,8 @@ func NewStateOrchestrator(ctx context.Context, store store.DistributedStore, eve
 	return &StateOrchestrator{
 		BaseOrchestrator: NewBaseOrchestrator(ctx),
 		store:            store,
-		eventStore:      eventStore,
-		logger:          logger.Get(),
+		eventStore:       eventStore,
+		logger:           logger.Get(),
 	}
 }
 
@@ -86,7 +86,7 @@ func (o *StateOrchestrator) saveWithEvent(ctx context.Context, args map[string]i
 	} else {
 		timestamp = time.Now()
 	}
-	
+
 	event := &events.Event{
 		ID:            fmt.Sprintf("event-%d", state.Version),
 		Type:          events.EventTypeUpdate,
@@ -139,9 +139,8 @@ func (o *StateOrchestrator) restoreFromSnapshot(ctx context.Context, args map[st
 
 	o.result.Success = true
 	o.result.Data = map[string]interface{}{
-		"restored": true,
+		"restored":    true,
 		"snapshot_id": snapshotID,
 	}
 	return o.result, nil
 }
-

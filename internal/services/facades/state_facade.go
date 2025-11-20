@@ -17,7 +17,7 @@ type StateFacade struct {
 func NewStateFacade(ctx context.Context, store store.DistributedStore) *StateFacade {
 	return &StateFacade{
 		BaseFacade: NewBaseFacade(ctx),
-		store:     store,
+		store:      store,
 	}
 }
 
@@ -138,4 +138,3 @@ func (f *StateFacade) unlock(ctx context.Context, params map[string]interface{})
 		Data:    map[string]interface{}{"released": true},
 	}, nil
 }
-
